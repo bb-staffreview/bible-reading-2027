@@ -176,18 +176,46 @@ const PHOTOS=['photos/stage0.webp','photos/stage1.webp','photos/stage2.webp','ph
 const FOREST='photos/forest.webp';
 
 /* ---------- 讀經進度 ---------- */
-const BOOKS='馬太福音 28 MAT,創世記 50 GEN,馬可福音 16 MRK,出埃及記 40 EXO,路加福音 24 LUK,利未記 27 LEV,約翰福音 21 JHN,民數記 36 NUM,使徒行傳 28 ACT,申命記 34 DEU,羅馬書 16 ROM,約書亞記 24 JOS,哥林多前書 16 1CO,士師記 21 JDG,哥林多後書 13 2CO,路得記 4 RUT,加拉太書 6 GAL,撒母耳記上 31 1SA,以弗所書 6 EPH,撒母耳記下 24 2SA,腓立比書 4 PHP,列王紀上 22 1KI,歌羅西書 4 COL,列王紀下 25 2KI,帖撒羅尼迦前書 5 1TH,歷代志上 29 1CH,帖撒羅尼迦後書 3 2TH,歷代志下 36 2CH,提摩太前書 6 1TI,以斯拉記 10 EZR,提摩太後書 4 2TI,尼希米記 13 NEH,提多書 3 TIT,以斯帖記 10 EST,腓利門書 1 PHM,約伯記 42 JOB,希伯來書 13 HEB,詩篇 150 PSA'
+const BOOKS='馬太福音 28 MAT,馬可福音 16 MRK,路加福音 24 LUK,約翰福音 21 JHN,使徒行傳 28 ACT,羅馬書 16 ROM,哥林多前書 16 1CO,哥林多後書 13 2CO,加拉太書 6 GAL,以弗所書 6 EPH,腓立比書 4 PHP,歌羅西書 4 COL,帖撒羅尼迦前書 5 1TH,帖撒羅尼迦後書 3 2TH,提摩太前書 6 1TI,提摩太後書 4 2TI,提多書 3 TIT,腓利門書 1 PHM,希伯來書 13 HEB,雅各書 5 JAS,彼得前書 5 1PE,彼得後書 3 2PE,約翰一書 5 1JN,約翰二書 1 2JN,約翰三書 1 3JN,猶大書 1 JUD,啟示錄 22 REV'
  .split(',').map(s=>{const [n,c,u]=s.split(' ');return{n,c:+c,u}});
 const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,toD=s=>{const [y,m,d]=s.split('-');return new Date(+y,m-1,+d)},WK='日一二三四五六';
 const nice=s=>{const d=toD(s);return`${d.getMonth()+1}月${d.getDate()}日 星期${WK[d.getDay()]}`},short=s=>{const d=toD(s);return`${d.getMonth()+1}/${d.getDate()}（${WK[d.getDay()]}）`};
-const START='2027-01-04',END='2027-12-31',cny=s=>s>='2027-02-04'&&s<='2027-02-10';
-const DAYS=[];
-for(const d=toD(START);iso(d)<=END;d.setDate(d.getDate()+1)){const s=iso(d);if(d.getDay()%6&&!cny(s))DAYS.push({date:s,from:DAYS.length*3})}
-const TOTAL=DAYS.length*3,CH=[];
-BOOKS.forEach((b,i)=>{b.from=CH.length;for(let k=1;k<=b.c&&CH.length<TOTAL;k++)CH.push({b:i,k});b.to=CH.length});
+const START='2027-02-15',END='2027-06-28';
+/* 2027 全教會新約共讀：2/15–6/28，週一至週五，每日一個讀經進度（可含章節範圍）。 */
+const PLAN_RAW=[
+ ['2027-02-15','馬太福音 1–4 章'],['2027-02-16','馬太福音 5:1–6:24'],['2027-02-17','馬太福音 6:25–8:34'],['2027-02-18','馬太福音 9–10 章'],['2027-02-19','馬太福音 11–12 章'],
+ ['2027-02-22','馬太福音 13:1–14:21'],['2027-02-23','馬太福音 14:22–16:28'],['2027-02-24','馬太福音 17–19 章'],['2027-02-25','馬太福音 20–21 章'],['2027-02-26','馬太福音 22–23 章'],
+ ['2027-03-01','馬太福音 24–25 章'],['2027-03-02','馬太福音 26 章'],['2027-03-03','馬太福音 27–28 章'],['2027-03-04','馬可福音 1–2 章'],['2027-03-05','馬可福音 3–4 章'],
+ ['2027-03-08','馬可福音 5–6 章'],['2027-03-09','馬可福音 7:1–9:13'],['2027-03-10','馬可福音 9:14–10:52'],['2027-03-11','馬可福音 11–12 章'],['2027-03-12','馬可福音 13:1–14:52'],
+ ['2027-03-15','馬可福音 14:53–16:20'],['2027-03-16','路加福音 1 章'],['2027-03-17','路加福音 2–3 章'],['2027-03-18','路加福音 4–5 章'],['2027-03-19','路加福音 6–7 章'],
+ ['2027-03-22','路加福音 8:1–9:27'],['2027-03-23','路加福音 9:28–10:42'],['2027-03-24','路加福音 11:1–12:34'],['2027-03-25','路加福音 12:35–14:35'],['2027-03-26','路加福音 15–17 章'],
+ ['2027-03-29','路加福音 18–19 章'],['2027-03-30','路加福音 20–21 章'],['2027-03-31','路加福音 22:1–23:25'],['2027-04-01','路加福音 23:26–24:53'],['2027-04-02','約翰福音 1–2 章'],
+ ['2027-04-05','約翰福音 3:1–4:42'],['2027-04-06','約翰福音 4:43–6:21'],['2027-04-07','約翰福音 6:22–7:36'],['2027-04-08','約翰福音 7:37–8:59'],['2027-04-09','約翰福音 9–10 章'],
+ ['2027-04-12','約翰福音 11:1–12:36'],['2027-04-13','約翰福音 12:37–14:31'],['2027-04-14','約翰福音 15–17 章'],['2027-04-15','約翰福音 18–19 章'],['2027-04-16','約翰福音 20–21 章、使徒行傳 1 章'],
+ ['2027-04-19','使徒行傳 2–3 章'],['2027-04-20','使徒行傳 4–5 章'],['2027-04-21','使徒行傳 6–7 章'],['2027-04-22','使徒行傳 8–9 章'],['2027-04-23','使徒行傳 10–11 章'],
+ ['2027-04-26','使徒行傳 12–13 章'],['2027-04-27','使徒行傳 14:1–16:15'],['2027-04-28','使徒行傳 16:16–18:28'],['2027-04-29','使徒行傳 19–20 章'],['2027-04-30','使徒行傳 21–22 章'],
+ ['2027-05-03','使徒行傳 23–25 章'],['2027-05-04','使徒行傳 26–27 章'],['2027-05-05','使徒行傳 28 章、羅馬書 1–2 章'],['2027-05-06','羅馬書 3–5 章'],['2027-05-07','羅馬書 6–8 章'],
+ ['2027-05-10','羅馬書 9–11 章'],['2027-05-11','羅馬書 12–15 章'],['2027-05-12','羅馬書 16 章、哥林多前書 1–3 章'],['2027-05-13','哥林多前書 4–7 章'],['2027-05-14','哥林多前書 8–10 章'],
+ ['2027-05-17','哥林多前書 11–13 章'],['2027-05-18','哥林多前書 14–15 章'],['2027-05-19','哥林多前書 16 章、哥林多後書 1–3 章'],['2027-05-20','哥林多後書 4–7 章'],['2027-05-21','哥林多後書 8–11 章'],
+ ['2027-05-24','哥林多後書 12–13 章、加拉太書 1–2 章'],['2027-05-25','加拉太書 3–5 章'],['2027-05-26','加拉太書 6 章、以弗所書 1–3 章'],['2027-05-27','以弗所書 4–6 章'],['2027-05-28','腓立比書 1–3 章'],
+ ['2027-05-31','腓立比書 4 章、歌羅西書 1–2 章'],['2027-06-01','歌羅西書 3–4 章、帖撒羅尼迦前書 1–2 章'],['2027-06-02','帖撒羅尼迦前書 3–5 章、帖撒羅尼迦後書 1 章'],['2027-06-03','帖撒羅尼迦後書 2–3 章、提摩太前書 1–2 章'],['2027-06-04','提摩太前書 3–6 章'],
+ ['2027-06-07','提摩太後書 1–4 章'],['2027-06-08','提多書 1–3 章、腓利門書'],['2027-06-09','希伯來書 1–5 章'],['2027-06-10','希伯來書 6–9 章'],['2027-06-11','希伯來書 10–11 章'],
+ ['2027-06-14','希伯來書 12–13 章、雅各書 1 章'],['2027-06-15','雅各書 2–5 章'],['2027-06-16','彼得前書 1–4 章'],['2027-06-17','彼得前書 5 章、彼得後書 1–3 章'],['2027-06-18','約翰一書 1–4 章'],
+ ['2027-06-21','約翰一書 5 章、約翰二書、約翰三書、猶大書'],['2027-06-22','啟示錄 1–4 章'],['2027-06-23','啟示錄 5–9 章'],['2027-06-24','啟示錄 10–14 章'],['2027-06-25','啟示錄 15–18 章'],
+ ['2027-06-28','啟示錄 19–22 章'],
+];
+const BOOKI=Object.fromEntries(BOOKS.map((b,i)=>[b.n,i]));
+const DAYS=PLAN_RAW.map(([date,label],i)=>{
+  const books=BOOKS.map((b,bi)=>bi).filter(bi=>label.includes(BOOKS[bi].n));
+  let fb=books[0];books.forEach(bi=>{if(label.indexOf(BOOKS[bi].n)<label.indexOf(BOOKS[fb].n))fb=bi});
+  const after=label.slice(label.indexOf(BOOKS[fb].n)+BOOKS[fb].n.length),cm=after.match(/\d+/);
+  return{date,label,i,from:i,books,code:BOOKS[fb].u,ch:cm?+cm[0]:1};
+});
+const TOTAL=DAYS.length;
 const BYDATE=new Map(DAYS.map(d=>[d.date,d]));
-const label=d=>{const g=[];for(let i=d.from;i<d.from+3;i++){const{b,k}=CH[i],l=g[g.length-1];l&&l.b==b?l.z=k:g.push({b,a:k,z:k})}return g.map(x=>`${BOOKS[x.b].n} ${x.a}${x.z>x.a?'–'+x.z:''}`).join('、')};
-window.PLAN={DAYS,CH,BOOKS,TOTAL,label};
+BOOKS.forEach((b,bi)=>{b.days=DAYS.filter(d=>d.books.includes(bi)).map(d=>d.i)});
+const label=d=>d.label;
+window.PLAN={DAYS,BOOKS,TOTAL,label,START,END};
 
 /* ---------- 資料存取（正式版改接 Google 試算表，只需替換 db） ---------- */
 const CFG=window.BR_CONFIG||{};
@@ -209,14 +237,14 @@ function ensureDemo(cat,zone,dist,group){if(CLOUD||inGroup(cat,zone,dist,group).
 const me=()=>st.members.find(m=>m.id==st.me),today=()=>st.sim||iso(new Date());
 const save=()=>{db.save(st);if(CLOUD){const m=me();if(m)cloudUpsert(m)}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),$=q=>document.querySelector(q);
-const has=i=>me().done.includes(i),cnt=d=>[0,1,2].filter(k=>has(d.from+k)).length;
-const startIdx=m=>{const d=DAYS.find(d=>d.date>=m.joined);return d?d.from:TOTAL-3};
+const has=i=>me().done.includes(i),isDone=(m,i)=>m.done.includes(i);
+const startIdx=m=>{const d=DAYS.find(d=>d.date>=m.joined);return d?d.i:TOTAL};
 
-/* ---------- 成長階段 ---------- */
+/* ---------- 成長階段（以「讀經日」為單位） ---------- */
 const STAGES=['等待發芽的種子','發芽了','小苗','小樹','枝葉茂盛','開花的大樹','結滿果子的大樹'];
-const marks=m=>{const T=TOTAL-startIdx(m),r=[1,Math.min(15,Math.ceil(T*.1)),Math.min(28,Math.ceil(T*.2)),Math.round(180*T/765),Math.round(384*T/765),T];for(let i=1;i<6;i++)r[i]=Math.min(T,Math.max(r[i],r[i-1]+1));return r};
+const marks=m=>{const T=TOTAL-startIdx(m),r=[1,Math.max(2,Math.round(T*.1)),Math.max(3,Math.round(T*.25)),Math.round(T*.5),Math.round(T*.8),T];for(let i=1;i<6;i++)r[i]=Math.min(T,Math.max(r[i],r[i-1]+1));return r};
 const growth=(c,m)=>{const t=[0,...marks(m)];let i=0;while(i<6&&c>=t[i+1])i++;return i>=6?6:i+(c-t[i])/(t[i+1]-t[i])};
-const fruitsOf=m=>{const s=new Set(m.done);return BOOKS.map((b,i)=>i).filter(i=>BOOKS[i].to-BOOKS[i].from==BOOKS[i].c&&CH.slice(BOOKS[i].from,BOOKS[i].to).every((_,k)=>s.has(BOOKS[i].from+k)))};
+const fruitsOf=m=>{const s=new Set(m.done);return BOOKS.map((b,i)=>i).filter(i=>BOOKS[i].days.length&&BOOKS[i].days.every(di=>s.has(di)))};
 
 /* ---------- 照片場景控制（取代 3D；成長→照片、柔和淡入、打勾細雨） ---------- */
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -242,30 +270,29 @@ window.SC=SC;
 
 let view='welcome',scope='all',fruitsShown=[],v=0;
 const TREES={all:36,group:7};
-const dueRatio=()=>DAYS.filter(d=>d.date<=today()).length*3;
-const sceneState=()=>{const m=me();fruitsShown=m?fruitsOf(m):BOOKS.slice(0,37).map((_,i)=>i);v=m?growth(m.done.length,m):6;return{v,view,trees:scope=='all'?29:7}};
+const sceneState=()=>{const m=me();fruitsShown=m?fruitsOf(m):BOOKS.map((_,i)=>i);v=m?growth(m.done.length,m):6;return{v,view,trees:scope=='all'?29:7}};
 const toGrowth=(a,d)=>{const s=sceneState();if(window.SC?.ready)d?SC.grow(s):SC.set(s)};
-function water(fullDay,from){const m=me(),a=Math.floor(growth(from,m)),b=Math.floor(growth(m.done.length,m)),old=fruitsShown,gain=fruitsOf(m).filter(i=>!old.includes(i));
-  const msg=b>a?(b==1?'種子發芽了':`長成${STAGES[b]}了`):gain.length?`讀完${BOOKS[gain[0]].n}，結了一顆果子`:fullDay?'今天的水澆好了':'';
+function water(from){const m=me(),a=Math.floor(growth(from,m)),b=Math.floor(growth(m.done.length,m)),old=fruitsShown,gain=fruitsOf(m).filter(i=>!old.includes(i));
+  const msg=b>a?(b==1?'種子發芽了':`長成${STAGES[b]}了`):gain.length?`讀完${BOOKS[gain[0]].n}，結了一顆果子`:'今天的進度完成了';
   const s=sceneState();if(window.SC?.ready)SC.grow({...s,rain:1});
-  clearTimeout(water.t);water.t=setTimeout(()=>{if(fullDay||b>a)window.SC?.shine?.();if(msg)cheer(msg)},reduce?0:1500)}
+  clearTimeout(water.t);water.t=setTimeout(()=>{window.SC?.shine?.();if(msg)cheer(msg)},reduce?0:1500)}
 const skip=()=>{clearTimeout(water.t);window.SC?.skip?.();$('#cheer').classList.remove('on')};
 const cheer=s=>{const c=$('#cheer');c.textContent=s;c.classList.remove('on');void c.offsetWidth;c.classList.add('on')};
 
-/* ---------- 打勾 ---------- */
-function setCh(list,on){const m=me(),from=m.done.length,s=new Set(m.done);list.forEach(i=>on?s.add(i):s.delete(i));m.done=[...s].sort((a,b)=>a-b);m.last=today();save();
-  const d=DAYS[Math.floor(list[0]/3)];if(on&&m.done.length>from)water(cnt(d)==3,from);else toGrowth(0,500);refresh()}
+/* ---------- 打勾（一天一個讀經進度為單位） ---------- */
+function setDay(i,on){const m=me(),from=m.done.length,s=new Set(m.done);on?s.add(i):s.delete(i);m.done=[...s].sort((a,b)=>a-b);m.last=today();save();
+  if(on&&m.done.length>from)water(from);else toGrowth(0,500);refresh()}
 const drop=()=>`<svg viewBox="0 0 46 46" aria-hidden="true"><defs><clipPath id="dp"><circle cx="23" cy="23" r="16.500"/></clipPath></defs><circle class="o" cx="23" cy="23" r="16.500"/><g clip-path="url(#dp)"><rect class="f" width="46" height="46"/></g><path class="t" d="M15.500 23.500l5.500 5.500 10-11"/></svg>`;
-const chapters=d=>`<ul class="chs">${[0,1,2].map(k=>{const i=d.from+k,c=CH[i],b=BOOKS[c.b],u=c.b==37?'篇':'章';return`<li><button class="ck" role="checkbox" aria-checked="${has(i)}" data-ch="${i}">${drop()}<span>${b.n} ${c.k} ${u}</span></button><a class="read" href="https://www.bible.com/bible/46/${b.u}.${c.k}" target="_blank" rel="noopener" aria-label="閱讀${b.n} ${c.k} ${u}">閱讀</a></li>`}).join('')}</ul>`;
-const allBtn=d=>`<button class="main" data-all="${d.from}" ${cnt(d)==3?'disabled':''}>${cnt(d)==3?'這三章都讀完了':'三章都讀完了'}</button>`;
-const unread=()=>{const m=me();return DAYS.filter(d=>d.date>=m.joined&&d.date<today()&&cnt(d)<3)};
-const rowOf=d=>`<button class="row" data-day="${d.date}"><b>${label(d)}<small>${short(d.date)}</small></b><i>${cnt(d)?`已讀 ${cnt(d)} 章`:'補讀'}</i></button>`;
+const chapters=d=>`<ul class="chs"><li><button class="ck" role="checkbox" aria-checked="${has(d.i)}" data-dayck="${d.i}">${drop()}<span>${esc(d.label)}</span></button><a class="read" href="https://www.bible.com/bible/46/${d.code}.${d.ch}" target="_blank" rel="noopener" aria-label="閱讀${esc(d.label)}">閱讀</a></li></ul>`;
+const allBtn=d=>`<button class="main" data-dayall="${d.i}" ${has(d.i)?'disabled':''}>${has(d.i)?'今天讀完了 ✓':'今天讀完了'}</button>`;
+const unread=()=>{const m=me();return DAYS.filter(d=>d.date>=m.joined&&d.date<today()&&!has(d.i))};
+const rowOf=d=>`<button class="row" data-day="${d.date}"><b>${esc(d.label)}<small>${short(d.date)}</small></b><i>${has(d.i)?'已讀完':'補讀'}</i></button>`;
 
 /* ---------- 畫面 ---------- */
 let month=0,sel=null,form={cat:null,zone:null,dist:null,group:null,mode:'new',name:''};
 const tools='<div class="preview"><button data-act="tools">預覽工具</button></div>';
 const V={
- welcome:()=>`<h2 class="big">種下你的樹</h2><p class="lead">${CHURCH_NAME}一起讀經。從 1 月 4 日開始，平日每天三章。讀一章，就為它澆一次水。</p><button class="main" data-act="join">我要報名</button><button class="alt" data-act="login">我報名過了</button>${tools}`,
+ welcome:()=>`<h2 class="big">種下你的樹</h2><p class="lead">${CHURCH_NAME}一起讀新約。2 月 15 日開始，週一到週五讀經。讀完當天的進度，就為小樹澆一次水。</p><button class="main" data-act="join">我要報名</button><button class="alt" data-act="login">我報名過了</button>${tools}`,
  join(){const {cat,zone,dist,group,mode}=form,old=mode=='old';
   const parts=[cat&&catById(cat).name,zone,dist,group].filter(Boolean);
   const path=parts.length?`<p class="lead">${parts.join('　›　')}</p>`:`<p class="lead">${old?'一層一層選到你的小組，再點自己的名字。':'一層一層選到你的小組，再寫下名字。'}</p>`;
@@ -280,28 +307,28 @@ const V={
   else body=`<h3 class="sec" style="margin-top:22px">${esc(group)}</h3><label for="nm">你的名字</label><input type="text" id="nm" maxlength="20" autocomplete="name" value="${esc(form.name||'')}"><p class="note">你的區長和牧者看得到你的讀經進度，方便關心與代禱。其他人看不到你的個人進度。</p><button class="main" data-act="signup">種下種子</button>`;
   return`<h2 class="big">${old?'找回我的小樹':'報名'}</h2>${path}${body}<button class="alt" data-act="back">返回</button>`},
  today(){const t=today(),d=BYDATE.get(t),m=me(),u=unread();
-  if(t<START){const n=Math.round((toD(START)-toD(t))/864e5);return`<h2 class="big">再 ${n} 天，一起開始</h2><p class="lead">種子已經種好了。第一天 ${short(START)} 讀${label(DAYS[0])}。</p>${tools}`}
-  if(t>END)return`<h2 class="big">2027 年的旅程完成了</h2><p class="lead">你讀了 ${m.done.length} 章，仍然可以到月曆補讀。</p>${tools}`;
+  if(t<START){const n=Math.round((toD(START)-toD(t))/864e5);return`<h2 class="big">再 ${n} 天，一起開始</h2><p class="lead">種子已經種好了。第一天 ${short(START)} 讀${DAYS[0].label}。</p>${tools}`}
+  if(t>END)return`<h2 class="big">新約讀完了，願神的話住在我們裡面</h2><p class="lead">你完成了 ${m.done.length} 個讀經日，仍然可以到月曆補讀。</p>${tools}`;
   const gap=m.last&&(toD(t)-toD(m.last))/864e5>=7;
   const next=u.slice(0,3),more=next.length?`<section class="more"><h2>${d?'可以補讀':'從這裡繼續'}</h2>${next.map(rowOf).join('')}</section>`:'';
-  if(!d)return`<h2 class="big">今天休息</h2><p class="lead">${cny(t)?'春節期間暫停讀經，2/11（四）再一起繼續。':'週末沒有新進度，好好安息。'}${next.length?'想補讀的話，小樹也在等你。':''}</p>${more}${tools}`;
-  return`<h2 class="big">${label(d)}</h2><p class="lead">${cnt(d)==3?'今天的水澆好了，小樹又長大一點。':gap?'歡迎回來，小樹在等你澆水。':cnt(d)?`還有 ${3-cnt(d)} 章，慢慢來。`:'讀一章，澆一次水。'}</p>${chapters(d)}${allBtn(d)}${more}${tools}`},
+  if(!d)return`<h2 class="big">今天休息</h2><p class="lead">週末沒有新進度，好好安息。${next.length?'想補讀的話，小樹也在等你。':''}</p>${more}${tools}`;
+  return`<h2 class="big">${d.label}</h2><p class="lead">${has(d.i)?'今天的水澆好了，小樹又長大一點。':gap?'歡迎回來，小樹在等你澆水。':'讀完今天的進度，為小樹澆一次水。'}</p>${chapters(d)}${allBtn(d)}${more}${tools}`},
  calendar(){const f=new Date(2027,month,1).getDay(),n=new Date(2027,month+1,0).getDate(),m=me();
   let c=[...'日一二三四五六'].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(f);
-  for(let i=1;i<=n;i++){const s=`2027-${pad(month+1)}-${pad(i)}`,d=BYDATE.get(s),k=d?cnt(d):0;c+=d?`<button class="day on ${k==3?'full':''} ${s<m.joined?'pre':''} ${s==today()?'today':''} ${s==sel?'sel':''}" style="--p:${k*33.4}%" data-pick="${s}" aria-label="${nice(s)}，已讀 ${k} 章">${i}</button>`:`<div class="day rest ${s==today()?'today':''}" style="display:grid;place-items:center">${i}</div>`}
+  for(let i=1;i<=n;i++){const s=`2027-${pad(month+1)}-${pad(i)}`,d=BYDATE.get(s),ok=d&&has(d.i);c+=d?`<button class="day on ${ok?'full':''} ${s<m.joined?'pre':''} ${s==today()?'today':''} ${s==sel?'sel':''}" style="--p:${ok?100:0}%" data-pick="${s}" aria-label="${nice(s)}，${ok?'已讀完':'未讀'}">${i}</button>`:`<div class="day rest ${s==today()?'today':''}" style="display:grid;place-items:center">${i}</div>`}
   const d=BYDATE.get(sel);
-  return`<div class="mon"><button data-mon="-1" aria-label="上個月" ${month?'':'disabled'}>‹</button><h2>${month+1} 月</h2><button data-mon="1" aria-label="下個月" ${month<11?'':'disabled'}>›</button></div><div class="ms" role="group" aria-label="選擇月份">${[...Array(12)].map((_,i)=>`<button data-m="${i}" aria-pressed="${i==month}">${i+1}月</button>`).join('')}</div><div class="cal">${c}</div><div class="key"><span><i style="background:var(--water);border-color:var(--water)"></i>讀完</span><span><i style="background:linear-gradient(to top,var(--water) 40%,#fff 40%)"></i>讀了一些</span><span><i></i>未讀</span>${m.joined>START?'<span><i style="border-style:dashed"></i>報名前，可補讀</span>':''}<span>沒有圓圈是休息日</span></div>${d?`<section class="more" id="pick"><p class="lead">${nice(d.date)}</p><h2 style="font-size:27px">${label(d)}</h2>${chapters(d)}${allBtn(d)}</section>`:''}`},
- tree(){const m=me(),c=m.done.length,mk=marks(m),i=Math.floor(growth(c,m)),due=DAYS.filter(d=>d.date>=m.joined&&d.date<=today()),dn=due.reduce((s,d)=>s+cnt(d),0),pc=due.length?Math.round(dn/due.length/3*100):0,s=new Set(m.done),fr=fruitsOf(m);
-  return`<h2 class="big">${STAGES[i]}</h2><p class="lead">${i<6?`再讀 ${mk[i]-c} 章，會變成「${STAGES[i+1]}」。`:'像一棵樹栽在溪水旁，按時候結果子。'}</p><div class="nums"><div><b>${c}</b><span>已讀章數</span></div><div><b>${pc}%</b><span>報名後完成率</span></div><div><b>${fr.length}</b><span>結出的果子</span></div></div>${teamSection(m)}${fr.length?`<h2 class="sec" style="margin-top:24px">已讀完的書卷</h2><p class="lead" style="margin:0">讀完一卷，結一顆果子。</p><div class="fruitlist">${fr.map(i=>`<span>${BOOKS[i].n}</span>`).join('')}</div>`:''}<h2 class="sec" style="margin-top:24px">今年的書卷</h2><div class="books">${BOOKS.map(b=>{const n=b.to-b.from,r=CH.slice(b.from,b.to).filter((_,k)=>s.has(b.from+k)).length,ok=r==b.c;return`<div class="bk ${ok?'ok':''}"><div><span>${b.n}</span><small>${ok?'結果子了':`${r}/${n}`}</small></div><u style="--p:${r/n*100}%"></u></div>`}).join('')}</div>${tools}`},
+  return`<div class="mon"><button data-mon="-1" aria-label="上個月" ${month>1?'':'disabled'}>‹</button><h2>${month+1} 月</h2><button data-mon="1" aria-label="下個月" ${month<5?'':'disabled'}>›</button></div><div class="ms" role="group" aria-label="選擇月份">${[1,2,3,4,5].map(i=>`<button data-m="${i}" aria-pressed="${i==month}">${i+1}月</button>`).join('')}</div><div class="cal">${c}</div><div class="key"><span><i style="background:var(--water);border-color:var(--water)"></i>讀完</span><span><i></i>未讀</span>${m.joined>START?'<span><i style="border-style:dashed"></i>報名前，可補讀</span>':''}<span>沒有圓圈是休息日</span></div>${d?`<section class="more" id="pick"><p class="lead">${nice(d.date)}</p><h2 style="font-size:27px">${esc(d.label)}</h2>${chapters(d)}${allBtn(d)}</section>`:''}`},
+ tree(){const m=me(),c=m.done.length,mk=marks(m),i=Math.floor(growth(c,m)),due=DAYS.filter(d=>d.date>=m.joined&&d.date<=today()),dn=due.filter(d=>has(d.i)).length,pc=due.length?Math.round(dn/due.length*100):0,s=new Set(m.done),fr=fruitsOf(m);
+  return`<h2 class="big">${STAGES[i]}</h2><p class="lead">${i<6?`再讀 ${mk[i]-c} 天，會變成「${STAGES[i+1]}」。`:'像一棵樹栽在溪水旁，按時候結果子。'}</p><div class="nums"><div><b>${c}</b><span>完成天數</span></div><div><b>${pc}%</b><span>報名後完成率</span></div><div><b>${fr.length}</b><span>結出的果子</span></div></div>${teamSection(m)}${fr.length?`<h2 class="sec" style="margin-top:24px">已讀完的書卷</h2><p class="lead" style="margin:0">讀完一卷，結一顆果子。</p><div class="fruitlist">${fr.map(i=>`<span>${BOOKS[i].n}</span>`).join('')}</div>`:''}<h2 class="sec" style="margin-top:24px">新約書卷</h2><div class="books">${BOOKS.map(b=>{const tot=b.days.length,r=b.days.filter(di=>s.has(di)).length,ok=tot&&r==tot;return`<div class="bk ${ok?'ok':''}"><div><span>${b.n}</span><small>${ok?'結果子了':`${r}/${tot}`}</small></div><u style="--p:${tot?r/tot*100:0}%"></u></div>`}).join('')}</div>${tools}`},
  forest(){const m=me(),g=scope=='group';
   const pool=(g?st.members.filter(x=>x.cat==m.cat&&x.zone==m.zone&&x.dist==m.dist&&x.group==m.group):st.members).filter(x=>!x.demo||!CLOUD);
   const people=pool.length||1,all=pool.reduce((s,x)=>s+(x.done?.length||0),0),T=people*TOTAL;
-  return`<div class="seg"><button data-scope="all" aria-pressed="${!g}">${CHURCH_NAME}</button><button data-scope="group" aria-pressed="${g}">${esc(m.group)}</button></div><h2 class="big">${g?esc(m.group):CHURCH_NAME}一起讀了<br>${all.toLocaleString()} 章</h2><p class="lead">${people.toLocaleString()} 棵樹，一起長成溪水旁的樹林。</p><div class="bk" style="margin-top:20px"><div><span>全年目標</span><small>${T.toLocaleString()} 章</small></div><u style="--p:${Math.max(.6,T?all/T*100:0)}%;height:10px"></u></div><p class="note">樹林不標名字，也不排名。${CLOUD?'':'預覽中其他人的樹與章數為示範資料。'}</p>${tools}`}
+  return`<div class="seg"><button data-scope="all" aria-pressed="${!g}">${CHURCH_NAME}</button><button data-scope="group" aria-pressed="${g}">${esc(m.group)}</button></div><h2 class="big">${g?esc(m.group):CHURCH_NAME}一起完成了<br>${all.toLocaleString()} 個讀經日</h2><p class="lead">${people.toLocaleString()} 棵樹，一起長成溪水旁的樹林。</p><div class="bk" style="margin-top:20px"><div><span>全程目標</span><small>${T.toLocaleString()} 個讀經日</small></div><u style="--p:${Math.max(.6,T?all/T*100:0)}%;height:10px"></u></div><p class="note">樹林不標名字，也不排名。${CLOUD?'':'預覽中其他人的樹與進度為示範資料。'}</p>${tools}`}
 };
 /* ---------- 小隊（3–4 人，互相扶持）---------- */
 const TEAM_RULE='loose';/* loose：多數讀到就同心；strict：全員讀到才同心 */
 const mates=m=>m.team?st.members.filter(x=>x.cat==m.cat&&x.zone==m.zone&&x.dist==m.dist&&x.group==m.group&&x.team==m.team):[m];
-const readToday=m=>{const d=BYDATE.get(today());return d?[0,1,2].some(k=>m.done.includes(d.from+k)):null};
+const readToday=m=>{const d=BYDATE.get(today());return d?m.done.includes(d.i):null};
 function teamSection(m){
   if(!m.team)return`<section class="more"><h2>我的小隊</h2><p class="lead">揪 3–4 位組員一隊，彼此扶持、一起讀。有人慢了，隊友可以關心、代禱。</p><button class="alt" data-act="team">揪一隊</button></section>`;
   const ts=mates(m),d=BYDATE.get(today());
@@ -324,12 +351,12 @@ function go(n){skip();view=n;document.body.dataset.view=n=='join'?'welcome':n;if
 const dlg=$('#dlg'),ask=h=>{dlg.innerHTML=h;dlg.open||dlg.showModal()};
 function enter(m){st.me=m.id;save();dlg.close();v=0;go('today')}
 function create(name){const t=today(),m={id:'m'+Date.now(),name,cat:form.cat,zone:form.zone,dist:form.dist,group:form.group,joined:t<START?START:t,done:[]};st.members.push(m);enter(m);cheer('種子種下了')}
-function jump(n){const m=me();if(!m)return;m.joined=START;m.done=Array.from({length:n},(_,i)=>i);const d=DAYS[Math.max(0,Math.ceil(n/3)-1)];st.sim=d.date;m.last=st.sim;save();refresh();toGrowth(0,0)}
-function toolbox(){const m=me();ask(`<h2>預覽工具</h2><p class="note" style="margin-top:4px">只在預覽版出現，正式版會拿掉。</p><label for="sd">模擬今天的日期</label><input type="date" id="sd" min="2026-12-29" max="2027-12-31" value="${today()}">${m?`<label for="gr">小樹成長：<span id="gl">${m.done.length}</span> 章</label><input type="range" id="gr" min="0" max="${TOTAL}" value="${m.done.length}"><div class="quick">${[0,1,15,28,180,384,765].map(n=>`<button data-jump="${n}">${n} 章</button>`).join('')}</div>`:''}<button class="main" data-act="close">完成</button><button class="alt" data-act="reset">清除資料，重新報名</button>`)}
+function jump(n){const m=me();if(!m)return;m.joined=START;m.done=Array.from({length:n},(_,i)=>i);const d=DAYS[Math.max(0,Math.min(DAYS.length,n)-1)]||DAYS[0];st.sim=d.date;m.last=st.sim;save();refresh();toGrowth(0,0)}
+function toolbox(){const m=me();ask(`<h2>預覽工具</h2><p class="note" style="margin-top:4px">只在預覽版出現，正式版會拿掉。</p><label for="sd">模擬今天的日期</label><input type="date" id="sd" min="2027-02-01" max="2027-06-30" value="${today()}">${m?`<label for="gr">小樹成長：<span id="gl">${m.done.length}</span> 天</label><input type="range" id="gr" min="0" max="${TOTAL}" value="${m.done.length}"><div class="quick">${[0,1,5,20,50,80,96].map(n=>`<button data-jump="${n}">${n} 天</button>`).join('')}</div>`:''}<button class="main" data-act="close">完成</button><button class="alt" data-act="reset">清除資料，重新報名</button>`)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
-  if(x.ch){const i=+x.ch;setCh([i],!has(i));$(`[data-ch="${i}"]`)?.focus({preventScroll:true})}
-  else if(x.all)setCh([0,1,2].map(k=>+x.all+k),true);
+  if(x.dayck){const i=+x.dayck;setDay(i,!has(i));$(`[data-dayck="${i}"]`)?.focus({preventScroll:true})}
+  else if(x.dayall)setDay(+x.dayall,true);
   else if(x.go)go(x.go);
   else if(x.day){go('calendar');sel=x.day;month=toD(sel).getMonth();refresh();$('#pick').scrollIntoView({block:'center'})}
   else if(x.pick){sel=x.pick;refresh();$('#pick').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
@@ -349,9 +376,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(x.cheer){cheer('為 '+x.cheer+' 加油，今天也一起讀！')}
   else({join(){form={cat:null,zone:null,dist:null,group:null,mode:'new',name:''};go('join')},
     team(){ask(`<h2>揪一隊</h2><p class="lead">取一個隊名，把它告訴你的 2–3 位組員；他們在「我的樹 → 我的小隊」輸入一樣的隊名，就同一隊了。</p><label for="tm">隊名</label><input type="text" id="tm" maxlength="16" placeholder="例如：溪水隊"><button class="main" data-act="teamOK">成立小隊</button><button class="alt" data-act="close">再想想</button>`)},
-    teamOK(){const m=me(),nm=$('#tm').value.trim();if(!nm)return;m.team=nm;const d=BYDATE.get(today()),base=d?d.from:0;
+    teamOK(){const m=me(),nm=$('#tm').value.trim();if(!nm)return;m.team=nm;const d=BYDATE.get(today());
       if(!CLOUD&&!st.members.some(x=>x.id!=m.id&&x.cat==m.cat&&x.zone==m.zone&&x.dist==m.dist&&x.group==m.group&&x.team==nm))
-        st.members.push({id:'tm'+Date.now(),name:'同伴小潔',cat:m.cat,zone:m.zone,dist:m.dist,group:m.group,team:nm,joined:START,done:d?[base,base+1,base+2]:[],demo:1},{id:'tm'+(Date.now()+1),name:'同伴阿軒',cat:m.cat,zone:m.zone,dist:m.dist,group:m.group,team:nm,joined:START,done:[],demo:1});
+        st.members.push({id:'tm'+Date.now(),name:'同伴小潔',cat:m.cat,zone:m.zone,dist:m.dist,group:m.group,team:nm,joined:START,done:d?[d.i]:[],demo:1},{id:'tm'+(Date.now()+1),name:'同伴阿軒',cat:m.cat,zone:m.zone,dist:m.dist,group:m.group,team:nm,joined:START,done:[],demo:1});
       save();dlg.close();refresh()},
     teamLeave(){me().team=null;save();refresh()},
     login(){form={cat:null,zone:null,dist:null,group:null,mode:'old',name:''};go('join')},

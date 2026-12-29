@@ -65,18 +65,18 @@ const CHURCH=[
 ];
 const catName=id=>(CHURCH.find(c=>c.id==id)||{}).name||id;
 
-/* ---------- 讀經進度（與會員頁一致） ---------- */
-const BOOKS='馬太福音 28,創世記 50,馬可福音 16,出埃及記 40,路加福音 24,利未記 27,約翰福音 21,民數記 36,使徒行傳 28,申命記 34,羅馬書 16,約書亞記 24,哥林多前書 16,士師記 21,哥林多後書 13,路得記 4,加拉太書 6,撒母耳記上 31,以弗所書 6,撒母耳記下 24,腓立比書 4,列王紀上 22,歌羅西書 4,列王紀下 25,帖撒羅尼迦前書 5,歷代志上 29,帖撒羅尼迦後書 3,歷代志下 36,提摩太前書 6,以斯拉記 10,提摩太後書 4,尼希米記 13,提多書 3,以斯帖記 10,腓利門書 1,約伯記 42,希伯來書 13,詩篇 150'.split(',').map(s=>{const[n,c]=s.split(' ');return{n,c:+c}});
+/* ---------- 讀經進度（與會員頁一致：新約共讀 2/15–6/28，每日一個讀經進度為單位） ---------- */
 const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,toD=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
-const START='2027-01-04',END='2027-12-31',cny=s=>s>='2027-02-04'&&s<='2027-02-10';
-const DAYS=[];for(const d=toD(START);iso(d)<=END;d.setDate(d.getDate()+1)){const s=iso(d);if(d.getDay()%6&&!cny(s))DAYS.push({date:s,from:DAYS.length*3})}
-const TOTAL=DAYS.length*3,BYDATE=new Map(DAYS.map(d=>[d.date,d]));
+const START='2027-02-15',END='2027-06-28';
+const DATES='2027-02-15,2027-02-16,2027-02-17,2027-02-18,2027-02-19,2027-02-22,2027-02-23,2027-02-24,2027-02-25,2027-02-26,2027-03-01,2027-03-02,2027-03-03,2027-03-04,2027-03-05,2027-03-08,2027-03-09,2027-03-10,2027-03-11,2027-03-12,2027-03-15,2027-03-16,2027-03-17,2027-03-18,2027-03-19,2027-03-22,2027-03-23,2027-03-24,2027-03-25,2027-03-26,2027-03-29,2027-03-30,2027-03-31,2027-04-01,2027-04-02,2027-04-05,2027-04-06,2027-04-07,2027-04-08,2027-04-09,2027-04-12,2027-04-13,2027-04-14,2027-04-15,2027-04-16,2027-04-19,2027-04-20,2027-04-21,2027-04-22,2027-04-23,2027-04-26,2027-04-27,2027-04-28,2027-04-29,2027-04-30,2027-05-03,2027-05-04,2027-05-05,2027-05-06,2027-05-07,2027-05-10,2027-05-11,2027-05-12,2027-05-13,2027-05-14,2027-05-17,2027-05-18,2027-05-19,2027-05-20,2027-05-21,2027-05-24,2027-05-25,2027-05-26,2027-05-27,2027-05-28,2027-05-31,2027-06-01,2027-06-02,2027-06-03,2027-06-04,2027-06-07,2027-06-08,2027-06-09,2027-06-10,2027-06-11,2027-06-14,2027-06-15,2027-06-16,2027-06-17,2027-06-18,2027-06-21,2027-06-22,2027-06-23,2027-06-24,2027-06-25,2027-06-28'.split(',');
+const DAYS=DATES.map((date,i)=>({date,i}));
+const TOTAL=DAYS.length,BYDATE=new Map(DAYS.map(d=>[d.date,d]));
 const todayISO=()=>iso(new Date());
 function stat(m){const done=Array.isArray(m.done)?m.done:[],set=new Set(done),t=todayISO();
   const due=DAYS.filter(d=>d.date>=(m.joined||START)&&d.date<=t);
-  const expect=due.length*3,read=done.length;
+  const expect=due.length,read=done.length;
   const pc=expect?Math.min(100,Math.round(read/expect*100)):(read?100:null);
-  const d=BYDATE.get(t),todayRead=d?[0,1,2].some(k=>set.has(d.from+k)):null;
+  const d=BYDATE.get(t),todayRead=d?set.has(d.i):null;
   return{read,expect,pc,todayRead};}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -110,7 +110,7 @@ function render(){
   const title=scZone?scZone:scDist?scDist:scCat?catName(scCat):'福氣教會・全教會';
   const a=agg(list);
   let h=`<h1>一起讀經・一覽表</h1><p class="sub">${esc(title)}　<span class="tag">${todayISO()}</span></p>`;
-  h+=`<div class="cards"><div class="card"><b>${a.people}</b><span>報名人數</span></div><div class="card"><b>${a.read.toLocaleString()}</b><span>累計已讀章數</span></div><div class="card"><b>${a.avg==null?'—':a.avg+'%'}</b><span>平均完成率</span></div><div class="card"><b>${a.td}/${a.tdDenom}</b><span>今日已讀</span></div></div>`;
+  h+=`<div class="cards"><div class="card"><b>${a.people}</b><span>報名人數</span></div><div class="card"><b>${a.read.toLocaleString()}</b><span>累計完成天數</span></div><div class="card"><b>${a.avg==null?'—':a.avg+'%'}</b><span>平均完成率</span></div><div class="card"><b>${a.td}/${a.tdDenom}</b><span>今日已讀</span></div></div>`;
   h+=`<div class="bar"><button class="btn p" id="csv">匯出一覽表（CSV）</button>${ADMIN?'<span class="muted">管理模式：可改名、刪除</span>':'<span class="muted">檢視模式</span>'}</div>`;
   // group by cat->zone->dist->grp following CHURCH order
   for(const c of CHURCH){
@@ -121,13 +121,13 @@ function render(){
       if(scoped?false:!zlist.length)continue; // 全覽時略過無人的照看區
       if(!scoped&&!zlist.length)continue;
       const za=agg(zlist);
-      h+=`<details class="zone" ${scoped?'open':(zlist.length?'open':'')}><summary><span>${esc(z.z)} <small>${c.name}</small></span><small>${za.people} 人・已讀 ${za.read.toLocaleString()} 章・平均 ${za.avg==null?'—':za.avg+'%'}・今日 ${za.td}/${za.tdDenom}</small></summary>`;
+      h+=`<details class="zone" ${scoped?'open':(zlist.length?'open':'')}><summary><span>${esc(z.z)} <small>${c.name}</small></span><small>${za.people} 人・完成 ${za.read.toLocaleString()} 天・平均 ${za.avg==null?'—':za.avg+'%'}・今日 ${za.td}/${za.tdDenom}</small></summary>`;
       for(const d of z.d){
         if(scDist&&d.d!=scDist)continue;
         const dlist=zlist.filter(m=>m.dist==d.d);
         if(!dlist.length)continue;
         const da=agg(dlist);
-        h+=`<div class="dist">${esc(d.d)}　<span class="muted">${da.people} 人・已讀 ${da.read} 章・平均 ${da.avg==null?'—':da.avg+'%'}</span></div>`;
+        h+=`<div class="dist">${esc(d.d)}　<span class="muted">${da.people} 人・完成 ${da.read} 天・平均 ${da.avg==null?'—':da.avg+'%'}</span></div>`;
         h+=`<table><thead><tr><th>小組</th><th>名字</th><th>小隊</th><th class="n">已讀</th><th class="n">完成率</th><th>今日</th>${ADMIN?'<th></th>':''}</tr></thead><tbody>`;
         for(const g of d.g){
           const gl=dlist.filter(m=>m.group==g).sort((x,y)=>stat(y).read-stat(x).read);
@@ -157,7 +157,7 @@ async function delMember(id){const{error}=await sb.from('br_members').delete().e
 async function renMember(id,name){const{error}=await sb.from('br_members').update({name}).eq('id',id);if(error)return alert('改名失敗：'+error.message);const m=MEMBERS.find(x=>x.id==id);if(m)m.name=name;render();}
 
 function exportCSV(list,title){
-  const head=['類別','照看區','小區','小組','小隊','名字','報名日','已讀章數','期望章數','完成率%','今日'];
+  const head=['類別','照看區','小區','小組','小隊','名字','報名日','完成天數','應完成天數','完成率%','今日'];
   const rows=list.map(m=>{const s=stat(m);return[catName(m.cat),m.zone,m.dist,m.group,m.team||'',m.name,m.joined||'',s.read,s.expect,s.pc==null?'':s.pc,s.todayRead===null?'休息日':s.todayRead?'已讀':'未讀'];});
   const csv=[head,...rows].map(r=>r.map(c=>{const v=String(c==null?'':c);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',')).join('\r\n');
   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
