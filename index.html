@@ -22,6 +22,7 @@ h1,h2{font-family:var(--title);font-weight:700;line-height:1.2;text-wrap:balance
 #scene{position:relative;height:52svh;min-height:340px;overflow:hidden;background:linear-gradient(#7fa9cc,#d5dfe0 62%,#75853f 62%,#5b6d33)}
 body[data-view=calendar] #scene{height:30svh;min-height:210px}
 body[data-view=welcome] #scene{height:58svh}
+body[data-view=guide] #scene{height:26svh;min-height:180px}
 /* 照片堆疊：兩層交叉淡入 */
 #photos{position:absolute;inset:0}
 #photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;opacity:0;transition:opacity .6s ease,filter .5s ease}
@@ -45,9 +46,9 @@ body.rainy #rain.on{animation:rainfall .5s linear infinite}
 
 #sheet{position:relative;margin-top:-10px;background:var(--paper);border-radius:10px 10px 0 0;padding:26px 18px 120px}
 #sheet>*{max-width:560px;margin-inline:auto}
-#nav{position:fixed;z-index:5;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px max(8px,env(safe-area-inset-bottom))}
-#nav button{min-height:54px;border-radius:8px;font-size:14px;color:var(--soft);display:grid;place-items:center;align-content:center;gap:1px}
-#nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav{position:fixed;z-index:5;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px max(8px,env(safe-area-inset-bottom))}
+#nav button{min-height:54px;border-radius:8px;font-size:12.5px;color:var(--soft);display:grid;place-items:center;align-content:center;gap:1px}
+#nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #nav [aria-current]{color:var(--pine);font-weight:700;background:var(--mist)}
 
 .lead{color:var(--soft);margin-top:6px}
@@ -120,6 +121,14 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fruit)}
  #sheet{margin:0;border-radius:0;padding:52px 40px 130px;min-height:100vh}
  #nav{left:auto;width:calc(100vw * 1 / 2.15);min-width:400px}
 }
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.meta span{background:var(--mist);border-radius:8px;padding:7px 12px;font-size:14px;line-height:1.5}
+.meta b{color:var(--pine);margin-right:6px}
+.gtext{font-size:16px;line-height:1.85;color:#2c3a30;margin-top:6px}
+.gtext p{margin:0 0 14px}.gtext b{color:var(--pine)}
+.gt{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+.gt th,.gt td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.gt th{background:var(--mist);font-weight:700;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}#cheer.on{animation-timing-function:steps(1)}#photos img{transition:none}body.rainy #rain.on{animation:none}}
 </style>
 </head>
@@ -137,6 +146,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fruit)}
   <button data-go="calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></svg>月曆</button>
   <button data-go="tree"><svg viewBox="0 0 24 24"><path d="M12 21v-9M12 15l4-3M12 3a6 6 0 0 0-5.500 8.500A4 4 0 0 0 9 16h6a4 4 0 0 0 2.500-4.500A6 6 0 0 0 12 3z"/></svg>我的樹</button>
   <button data-go="forest"><svg viewBox="0 0 24 24"><path d="M8 20v-6M8 4a4 4 0 0 0-3.500 6A3 3 0 0 0 6 15h4a3 3 0 0 0 1.500-5A4 4 0 0 0 8 4zM17 20v-4M17 9a3 3 0 0 0-2.500 5 2 2 0 0 0 1.500 3h2a2 2 0 0 0 1.500-3A3 3 0 0 0 17 9zM3 20h18"/></svg>樹林</button>
+  <button data-go="guide"><svg viewBox="0 0 24 24"><path d="M12 6.5C10.5 5.5 8 5 6 5s-3 .4-3 .4v13s1-.4 3-.4 4.5.5 6 1.5c1.5-1 4-1.5 6-1.5s3 .4 3 .4v-13S20 5 18 5s-4.5.5-6 1.5zM12 6.5v12"/></svg>書卷</button>
 </nav>
 <dialog id="dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -217,6 +227,47 @@ BOOKS.forEach((b,bi)=>{b.days=DAYS.filter(d=>d.books.includes(bi)).map(d=>d.i)})
 const label=d=>d.label;
 window.PLAN={DAYS,BOOKS,TOTAL,label,START,END};
 
+/* ---------- 書卷簡介（客觀背景，可自由瀏覽）---------- */
+const BCODE=Object.fromEntries(BOOKS.map(b=>[b.u,b]));
+const GB={
+MAT:{a:'傳統認為是十二使徒之一、稅吏出身的馬太（書中未具名）',d:'約主後 70–85 年',w:'猶太背景的基督徒',x:`四福音中最具猶太色彩的一卷，大量引用舊約，要說明耶穌就是舊約所預言的彌賽亞、大衛的子孫與君王。全書以五大段教訓（含著名的登山寶訓）為骨架，貫穿「天國」的主題，最後以「大使命」作結。`},
+MRK:{a:'相傳為馬可（約翰・馬可）；早期教父記載他記錄了彼得的見證',d:'多數學者認為成書最早，約主後 65–70 年',w:'羅馬的外邦基督徒',x:`最短、節奏最快的福音書，常用「立刻、就」推進情節，著重耶穌的行動與受苦，鋪陳「人子必須受害、死而復活」。普遍被認為是馬太與路加的重要資料來源之一。`},
+LUK:{a:'相傳為外邦醫生路加，保羅的同工；與使徒行傳同屬一位作者',d:'約主後 80–85 年（亦有 60 年代之說）',w:'題獻給「提阿非羅」，面向外邦讀者',x:`四福音中最長、文筆最講究的一卷，作者自述經過詳細考察而寫（1:1–4）。特別關注窮人、婦女與被社會邊緣的人，以及神的憐憫；浪子、好撒瑪利亞人等著名比喻只見於此。與使徒行傳合為「路加兩卷」。`},
+JHN:{a:'傳統認為是使徒約翰（「耶穌所愛的門徒」）',d:'約主後 90–100 年',w:'廣泛的教會讀者',x:`與前三卷福音書風格迥異，較少比喻與趕鬼，多長篇講論與「我是…」的宣告。以七個神蹟（「記號」）帶出耶穌是道成肉身的神子。作者明言寫作目的：叫人信耶穌是基督、神的兒子，並因信得生命（20:31）。`},
+ACT:{a:'與路加福音同一位作者（相傳為路加）',d:'約主後 80 年代，接續路加福音',w:'同樣題獻提阿非羅',x:`新約唯一的教會歷史書，接續福音書，記述從耶穌升天、五旬節聖靈降臨，到福音從耶路撒冷傳向外邦、直到羅馬。前半以彼得為主、後半以保羅的宣教旅程為主線（1:8 是全書藍圖）。`},
+ROM:{a:'保羅',d:'約主後 57 年，於哥林多寫成',w:'他尚未到訪的羅馬教會',x:`保羅書信中篇幅最長、論述最有系統的一卷，鋪陳福音的核心。前段論救恩真理，後段論在生活中的實踐，對後世神學影響深遠。`},
+'1CO':{a:'保羅',d:'約主後 55 年，於以弗所寫成',w:'港口大城哥林多的教會',x:`針對教會的具體問題而寫：結黨分爭、道德混亂、訴訟、婚姻、聚會與聖餐秩序、屬靈恩賜、復活等。第 13 章「愛」與第 15 章「復活」尤為著名。`},
+'2CO':{a:'保羅',d:'約主後 55–56 年',w:'哥林多教會',x:`保羅書信中最個人、情感最濃的一卷。他為自己的使徒職分辯護，回應假使徒的挑戰，坦述事奉的患難、軟弱與神的安慰，並勸勉信徒樂意捐助。`},
+GAL:{a:'保羅',d:'約主後 48–55 年（學界有早晚兩說）',w:'加拉太地區的眾教會',x:`為駁斥「外邦信徒須受割禮、守律法才能得救」的錯誤而寫。保羅力陳人稱義是本乎信、不靠律法的行為，語氣急切，被稱為「基督徒自由的大憲章」。`},
+EPH:{a:'保羅（部分學者認為出於保羅學派）',d:'約主後 60–62 年，獄中書信',w:'以弗所及周邊教會（可能是傳閱信）',x:`主題宏大，談神永恆的計畫：在基督裡使猶太人與外邦人合一，建造成為教會——基督的身體。前半論真理（我們在基督裡的身分），後半論生活。`},
+PHP:{a:'保羅',d:'約主後 61 年前後，獄中書信',w:'腓立比教會——他在歐洲建立的第一間教會',x:`充滿喜樂與感謝的一封信，即使身在獄中仍反覆提到「喜樂」。感謝他們的供給，勉勵同心與謙卑；2:5–11 關於基督「虛己」的詩歌是全書核心。`},
+COL:{a:'保羅（作者問題有討論）',d:'約主後 60–62 年，獄中書信',w:'歌羅西教會',x:`為回應摻雜哲學、律法與天使崇拜的錯誤教導而寫。高舉基督的至高與完全：祂是萬有的元首，信徒在祂裡面已經得著一切，不需另加人為規條。`},
+'1TH':{a:'保羅',d:'約主後 50–51 年，可能是保羅最早的書信之一',w:'帖撒羅尼迦的年輕教會',x:`保羅被迫離開後寫的關懷信，稱讚他們在患難中的信心，勉勵聖潔生活，並解答他們對「已死信徒」與主再來的疑問，帶出盼望與安慰。`},
+'2TH':{a:'保羅（作者問題有討論）',d:'約主後 51–52 年',w:'帖撒羅尼迦教會',x:`接續前書，進一步澄清「主的日子」的教導，糾正因誤以為主已再來而生的混亂與懶散，勉勵信徒安定度日、殷勤做工。`},
+'1TI':{a:'保羅（教牧書信的作者與年代，學界有不同看法）',d:'約主後 62–64 年',w:'年輕同工提摩太，當時在以弗所牧養',x:`三卷「教牧書信」之一，指導教會的秩序與帶領：防範異端、按立長老執事、公禱、對不同群體的照顧，以及作神僕人的操守。`},
+'2TI':{a:'保羅',d:'約主後 64–67 年，相傳為保羅殉道前最後的書信',w:'提摩太',x:`語氣如遺言般懇切。保羅在獄中勉勵提摩太：不以福音為恥、為真道受苦、持守所信、看重聖經。「那美好的仗我已經打過了」出自此書。`},
+TIT:{a:'保羅',d:'約主後 62–64 年',w:'同工提多，當時在克里特島建立教會',x:`第三卷教牧書信，指示提多如何在克里特設立長老、抵擋錯謬，並教導各年齡層的信徒過與福音相稱、熱心行善的生活。`},
+PHM:{a:'保羅',d:'約主後 60–62 年，獄中書信',w:'腓利門——一位信主的屋主',x:`新約最短的書信之一，是一封私人信。保羅為逃跑又信主的奴僕阿尼西母求情，請腓利門以「弟兄」接納他，溫柔流露福音如何改變人際關係。`},
+HEB:{a:'不詳；自古即無定論（曾有保羅、巴拿巴、亞波羅等推測）',d:'約主後 60–90 年',w:'有猶太背景、面臨逼迫而想退後的信徒',x:`文體介於講章與書信之間，反覆論證基督「更美」：祂超越天使、摩西與舊約的祭司獻祭制度，是更美之約的中保。穿插多次嚴肅的勸勉；第 11 章「信心偉人錄」廣為人知。`},
+JAS:{a:'相傳為耶穌的弟弟、耶路撒冷教會的領袖雅各',d:'約主後 45–62 年',w:'分散各地的猶太基督徒',x:`風格近似舊約的智慧文學與箴言，句句實用。強調「信心必有行為」：在試煉、言語、貧富、待人與禱告等日常中，活出真實的信仰。`},
+'1PE':{a:'使徒彼得',d:'約主後 62–64 年',w:'散居小亞細亞、正受逼迫的信徒',x:`一封「受苦中的盼望」之信。勉勵在逼迫中的信徒效法基督的受苦，以聖潔、順服與善行作見證，持守活潑的盼望，因他們是「被揀選的族類、君尊的祭司」。`},
+'2PE':{a:'署名彼得（此卷作者與年代，學界討論較多）',d:'約主後 64–68 年（或更晚）',w:'廣泛的教會',x:`針對教會內的假教師與對主再來的懷疑而寫。勉勵信徒在真知識上長進、分辨異端，並確信主的應許必不落空——祂的「遲延」是給人悔改的機會。`},
+'1JN':{a:'傳統認為是使徒約翰',d:'約主後 85–95 年',w:'約翰所牧養的眾教會',x:`不像書信、更像勸勉文。針對否認基督真正成了肉身的錯謬，反覆用對比（光與暗、愛與恨）幫助信徒確知自己有永生。三大試金石：遵守誡命、彼此相愛、信子是基督。`},
+'2JN':{a:'自稱「長老」，傳統認為是使徒約翰',d:'約主後 85–95 年',w:'「蒙揀選的太太和她的兒女」（多認為指一間教會）',x:`僅一章的短信。勸勉在真理與愛中同行，並提醒要提防傳異端、否認基督成肉身的人，不要接待、助長他們。`},
+'3JN':{a:'自稱「長老」，傳統認為是使徒約翰',d:'約主後 85–95 年',w:'一位名叫該猶的信徒',x:`新約最短的一卷。稱讚該猶接待外出傳道的弟兄，責備專好為首、拒絕接待的丟特腓，並推薦有好見證的低米丟。一封關於款待與教會關係的私人信。`},
+JUD:{a:'相傳為耶穌的弟弟、雅各的兄弟猶大',d:'約主後 65–80 年',w:'廣泛的信徒',x:`短而嚴厲，呼籲信徒「為從前一次交付的真道竭力爭辯」。嚴責混入教會、放縱情慾又否認主的假教師，末了以著名的祝福作結。內容與彼得後書多有相近。`},
+REV:{a:'自稱約翰，傳統認為是使徒約翰',d:'約主後 90 年代（亦有 60 年代末之說）',w:'小亞細亞的七間教會',x:`新約唯一一卷啟示文學，以大量異象與象徵寫成。在逼迫的處境中，向教會揭示得勝的基督掌權、惡終被審判、神終要更新萬物——以新天新地、神與人同住作結。`}
+};
+const GT=[
+{id:'nt',title:'新約鳥瞰',body:`<p>新約共 27 卷書，大致分為四類：</p><p><b>四福音書</b>（馬太、馬可、路加、約翰）：從四個角度見證同一位主的生平、教訓、受死與復活。<br><b>使徒行傳</b>：教會誕生與福音擴展的歷史，承先啟後。<br><b>書信</b>（21 卷）：保羅書信 13 卷，加上一般書信 8 卷（含希伯來書），寫給教會或個人，處理信仰與生活的實際問題。<br><b>啟示錄</b>：以異象寫成的啟示文學，指向歷史的終局與神的得勝。</p><p>這些書大約在主後 50–100 年間陸續成書；最早的多是保羅的書信，福音書成文稍後。原文是當時通行的通用希臘文。</p>`},
+{id:'gospels',title:'四福音書簡介',body:`<p>「福音」意思是「好消息」。四卷福音書不是傳記或流水帳，而是為了見證「耶穌是基督」而選材的信息。</p><p><b>馬太</b>：為猶太讀者，強調耶穌應驗舊約、是彌賽亞與君王。<br><b>馬可</b>：最短最快，著重行動與受苦，傳統認為源自彼得的見證。<br><b>路加</b>：文筆講究，關懷弱勢與憐憫，面向外邦讀者。<br><b>約翰</b>：風格獨特，以「記號」與「我是」宣告耶穌是道成肉身的神子。</p><p>前三卷取材與結構相近，可以並排對照，稱為「共觀福音」；約翰福音自成一格。四卷像四位見證人，從不同角度描述同一位主，彼此補充。</p>`},
+{id:'synoptic',title:'共觀福音對照',body:`<p>「共觀」（意為「一同觀看」）指馬太、馬可、路加三卷。它們有大量相同的事件、次序與用語，可以並列比較；約翰福音則差異較大。</p><p><b>馬可</b>多數學者認為成書最早，內容幾乎都被馬太、路加採用；<b>馬太、路加</b>又各自保留了馬可沒有的教訓與比喻。同一件事，三卷常各有側重。</p><table class="gt"><thead><tr><th>事件</th><th>馬太</th><th>馬可</th><th>路加</th></tr></thead><tbody><tr><td>施洗約翰與主受洗</td><td>3 章</td><td>1 章</td><td>3 章</td></tr><tr><td>撒種的比喻</td><td>13 章</td><td>4 章</td><td>8 章</td></tr><tr><td>餵飽五千人</td><td>14 章</td><td>6 章</td><td>9 章</td></tr><tr><td>彼得認耶穌是基督</td><td>16 章</td><td>8 章</td><td>9 章</td></tr><tr><td>登山變像</td><td>17 章</td><td>9 章</td><td>9 章</td></tr></tbody></table><p><b>怎麼對照讀：</b>遇到重複的事件，留意「誰多一句、誰少一句、次序哪裡不同」，往往能看出每位作者想突顯的重點。這不是互相矛盾，而是從不同角度作見證。</p>`},
+{id:'paul',title:'保羅書信概覽',body:`<p>新約有 13 卷署名保羅的書信，按性質常這樣分：</p><p><b>給教會的信</b>：羅馬書、哥林多前後書、加拉太書、以弗所書、腓立比書、歌羅西書、帖撒羅尼迦前後書。<br><b>獄中書信</b>（監禁中寫成）：以弗所書、腓立比書、歌羅西書、腓利門書。<br><b>教牧書信</b>（寫給同工）：提摩太前後書、提多書。</p><p>這些信多半是為回應具體處境而寫——某間教會出了問題、有錯誤教導、或需要勸勉。所以讀保羅書信時，先了解「他在回應什麼情況」，會更明白他要說的道理。他的習慣是：先講真理（我們在基督裡是誰），再講生活（所以該怎麼活）。</p><p class="note">※ 希伯來書傳統上排在保羅書信之後，但作者不詳，一般不算在這 13 卷之內。</p>`},
+{id:'paul-acts',title:'保羅書信與使徒行傳的關聯',body:`<p>使徒行傳是「故事」，保羅書信是「書信」——兩者說的是同一段歷史的兩面。</p><p>使徒行傳記述保羅如何歸主、宣教旅程、一間間建立教會；保羅書信，就是他寫給這些教會的後續跟進。</p><table class="gt"><thead><tr><th>使徒行傳</th><th>城市／教會</th><th>相關書信</th></tr></thead><tbody><tr><td>16 章</td><td>腓立比</td><td>腓立比書</td></tr><tr><td>17 章</td><td>帖撒羅尼迦</td><td>帖撒羅尼迦前後書</td></tr><tr><td>18 章</td><td>哥林多</td><td>哥林多前後書</td></tr><tr><td>18–19 章</td><td>以弗所</td><td>以弗所書</td></tr><tr><td>28 章</td><td>羅馬（軟禁）</td><td>獄中書信：腓立比、以弗所、歌羅西、腓利門</td></tr></tbody></table><p><b>讀法建議：</b>讀某卷保羅書信前，先翻使徒行傳中他建立那間教會的段落，就知道收信人是誰、當時發生什麼事，書信立刻活了起來。行傳提供「地圖與時間軸」，書信提供「當時的對話內容」。</p>`},
+{id:'general',title:'一般書信簡介',body:`<p>除了保羅書信，新約還有 8 卷書信，傳統稱為「一般書信」或「大公書信」（寫給較廣泛的對象，而非單一教會）：希伯來書、雅各書、彼得前後書、約翰一二三書、猶大書。</p><p>作者多為耶穌最初的門徒或家人（彼得、約翰、主的弟弟雅各與猶大）；希伯來書作者不詳。多半寫於信徒受逼迫、或教會內出現假教師的年代，主題常圍繞：在患難中持守、分辨真假、把信心活在行為裡。篇幅差異大，從較長的希伯來書，到只有一章的約翰二、三書與猶大書。</p>`},
+{id:'rev',title:'啟示錄與啟示文學',body:`<p>啟示錄屬於「啟示文學」——一種在新約時代流行的文體，特色是透過異象、象徵、數字與圖像，向身處患難的群體傳遞盼望。</p><p>常見的象徵如數字（七代表完全、十二代表神的子民）、獸、羔羊等，多半有象徵意義，不一定是字面描述。它寫給正受逼迫的七間教會，核心信息是：神仍掌權，基督已得勝，惡必被審判，神要更新萬物。</p><p class="note">※ 歷史上對啟示錄細節的解釋有多種進路，彼此不同。本簡介只介紹文體與寫作背景，不代表任何一種末世觀點；閱讀時可先抓住大圖畫與安慰的信息。</p>`}
+];
+
 /* ---------- 資料存取（正式版改接 Google 試算表，只需替換 db） ---------- */
 const CFG=window.BR_CONFIG||{};
 const sb=(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey):null;
@@ -289,10 +340,10 @@ const unread=()=>{const m=me();return DAYS.filter(d=>d.date>=m.joined&&d.date<to
 const rowOf=d=>`<button class="row" data-day="${d.date}"><b>${esc(d.label)}<small>${short(d.date)}</small></b><i>${has(d.i)?'已讀完':'補讀'}</i></button>`;
 
 /* ---------- 畫面 ---------- */
-let month=0,sel=null,form={cat:null,zone:null,dist:null,group:null,mode:'new',name:''};
+let month=0,sel=null,gsel=null,form={cat:null,zone:null,dist:null,group:null,mode:'new',name:''};
 const tools='<div class="preview"><button data-act="tools">預覽工具</button></div>';
 const V={
- welcome:()=>`<h2 class="big">種下你的樹</h2><p class="lead">${CHURCH_NAME}一起讀新約。2 月 15 日開始，週一到週五讀經。讀完當天的進度，就為小樹澆一次水。</p><button class="main" data-act="join">我要報名</button><button class="alt" data-act="login">我報名過了</button>${tools}`,
+ welcome:()=>`<h2 class="big">種下你的樹</h2><p class="lead">${CHURCH_NAME}一起讀新約。2 月 15 日開始，週一到週五讀經。讀完當天的進度，就為小樹澆一次水。</p><button class="main" data-act="join">我要報名</button><button class="alt" data-act="login">我報名過了</button><button class="alt" data-go="guide">認識新約書卷</button>${tools}`,
  join(){const {cat,zone,dist,group,mode}=form,old=mode=='old';
   const parts=[cat&&catById(cat).name,zone,dist,group].filter(Boolean);
   const path=parts.length?`<p class="lead">${parts.join('　›　')}</p>`:`<p class="lead">${old?'一層一層選到你的小組，再點自己的名字。':'一層一層選到你的小組，再寫下名字。'}</p>`;
@@ -312,7 +363,7 @@ const V={
   const gap=m.last&&(toD(t)-toD(m.last))/864e5>=7;
   const next=u.slice(0,3),more=next.length?`<section class="more"><h2>${d?'可以補讀':'從這裡繼續'}</h2>${next.map(rowOf).join('')}</section>`:'';
   if(!d)return`<h2 class="big">今天休息</h2><p class="lead">週末沒有新進度，好好安息。${next.length?'想補讀的話，小樹也在等你。':''}</p>${more}${tools}`;
-  return`<h2 class="big">${d.label}</h2><p class="lead">${has(d.i)?'今天的水澆好了，小樹又長大一點。':gap?'歡迎回來，小樹在等你澆水。':'讀完今天的進度，為小樹澆一次水。'}</p>${chapters(d)}${allBtn(d)}${more}${tools}`},
+  return`<h2 class="big">${d.label}</h2><p class="lead">${has(d.i)?'今天的水澆好了，小樹又長大一點。':gap?'歡迎回來，小樹在等你澆水。':'讀完今天的進度，為小樹澆一次水。'}</p>${chapters(d)}${allBtn(d)}<div style="margin-top:14px"><button class="read" data-gbook="${BOOKS[d.books[0]].u}">📖 認識《${BOOKS[d.books[0]].n}》</button></div>${more}${tools}`},
  calendar(){const f=new Date(2027,month,1).getDay(),n=new Date(2027,month+1,0).getDate(),m=me();
   let c=[...'日一二三四五六'].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(f);
   for(let i=1;i<=n;i++){const s=`2027-${pad(month+1)}-${pad(i)}`,d=BYDATE.get(s),ok=d&&has(d.i);c+=d?`<button class="day on ${ok?'full':''} ${s<m.joined?'pre':''} ${s==today()?'today':''} ${s==sel?'sel':''}" style="--p:${ok?100:0}%" data-pick="${s}" aria-label="${nice(s)}，${ok?'已讀完':'未讀'}">${i}</button>`:`<div class="day rest ${s==today()?'today':''}" style="display:grid;place-items:center">${i}</div>`}
@@ -323,7 +374,12 @@ const V={
  forest(){const m=me(),g=scope=='group';
   const pool=(g?st.members.filter(x=>x.cat==m.cat&&x.zone==m.zone&&x.dist==m.dist&&x.group==m.group):st.members).filter(x=>!x.demo||!CLOUD);
   const people=pool.length||1,all=pool.reduce((s,x)=>s+(x.done?.length||0),0),T=people*TOTAL;
-  return`<div class="seg"><button data-scope="all" aria-pressed="${!g}">${CHURCH_NAME}</button><button data-scope="group" aria-pressed="${g}">${esc(m.group)}</button></div><h2 class="big">${g?esc(m.group):CHURCH_NAME}一起完成了<br>${all.toLocaleString()} 個讀經日</h2><p class="lead">${people.toLocaleString()} 棵樹，一起長成溪水旁的樹林。</p><div class="bk" style="margin-top:20px"><div><span>全程目標</span><small>${T.toLocaleString()} 個讀經日</small></div><u style="--p:${Math.max(.6,T?all/T*100:0)}%;height:10px"></u></div><p class="note">樹林不標名字，也不排名。${CLOUD?'':'預覽中其他人的樹與進度為示範資料。'}</p>${tools}`}
+  return`<div class="seg"><button data-scope="all" aria-pressed="${!g}">${CHURCH_NAME}</button><button data-scope="group" aria-pressed="${g}">${esc(m.group)}</button></div><h2 class="big">${g?esc(m.group):CHURCH_NAME}一起完成了<br>${all.toLocaleString()} 個讀經日</h2><p class="lead">${people.toLocaleString()} 棵樹，一起長成溪水旁的樹林。</p><div class="bk" style="margin-top:20px"><div><span>全程目標</span><small>${T.toLocaleString()} 個讀經日</small></div><u style="--p:${Math.max(.6,T?all/T*100:0)}%;height:10px"></u></div><p class="note">樹林不標名字，也不排名。${CLOUD?'':'預覽中其他人的樹與進度為示範資料。'}</p>${tools}`},
+ guide(){const m=me();
+  if(gsel&&gsel.b){const g=GB[gsel.b],b=BCODE[gsel.b];return`<button class="alt" data-gback style="margin-top:0;text-align:left">‹ 書卷簡介</button><h2 class="big">${b.n}</h2><div class="meta"><span><b>作者</b>${g.a}</span><span><b>年代</b>${g.d}</span><span><b>對象</b>${g.w}</span></div><div class="gtext"><p>${g.x}</p></div><button class="alt" data-gback>‹ 返回書卷列表</button>`}
+  if(gsel&&gsel.t){const t=GT.find(x=>x.id==gsel.t);return`<button class="alt" data-gback style="margin-top:0;text-align:left">‹ 書卷簡介</button><h2 class="big">${t.title}</h2><div class="gtext">${t.body}</div><button class="alt" data-gback>‹ 返回書卷列表</button>`}
+  const grp=cs=>`<div class="groups">${cs.map(c=>`<button data-gbook="${c}">${BCODE[c].n}</button>`).join('')}</div>`;
+  return`<h2 class="big">新約書卷簡介</h2><p class="lead">每卷書的作者、年代與寫作背景，加上幾篇總覽，陪你更認識正在讀的新約。只放客觀背景，可以自由瀏覽。</p><h3 class="sec" style="margin-top:24px">總覽</h3><div class="groups">${GT.map(t=>`<button data-gtopic="${t.id}">${t.title}</button>`).join('')}</div><h3 class="sec" style="margin-top:28px">四福音書與使徒行傳</h3>${grp(['MAT','MRK','LUK','JHN','ACT'])}<h3 class="sec" style="margin-top:24px">保羅書信</h3>${grp(['ROM','1CO','2CO','GAL','EPH','PHP','COL','1TH','2TH','1TI','2TI','TIT','PHM'])}<h3 class="sec" style="margin-top:24px">一般書信</h3>${grp(['HEB','JAS','1PE','2PE','1JN','2JN','3JN','JUD'])}<h3 class="sec" style="margin-top:24px">啟示錄</h3>${grp(['REV'])}<button class="alt" data-go="${m?'today':'welcome'}" style="margin-top:28px">返回</button>`}
 };
 /* ---------- 小隊（3–4 人，互相扶持）---------- */
 const TEAM_RULE='loose';/* loose：多數讀到就同心；strict：全員讀到才同心 */
@@ -346,8 +402,8 @@ function tip(){if(!inApp||localStorage.getItem('br_tip_x'))return'';
 function refresh(){$('#sheet').innerHTML=(view=='today'?tip():'')+V[view]();const m=me();
   $('#nav').hidden=!m||view=='welcome'||view=='join';document.querySelectorAll('#nav button').forEach(b=>b.dataset.go==view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   $('#hT').textContent=m?`${toD(today()).getMonth()+1}月${toD(today()).getDate()}日`:'2027 一起讀經';$('#hS').textContent=m?`星期${WK[toD(today()).getDay()]}`:CHURCH_NAME;
-  $('#who').hidden=!m;if(m)$('#who').textContent=m.name;const s=$('#stage');s.hidden=!m||view=='forest'||view=='calendar';if(m)s.textContent=STAGES[Math.floor(growth(m.done.length,m))];}
-function go(n){skip();view=n;document.body.dataset.view=n=='join'?'welcome':n;if(n=='calendar'){const t=today();month=t.startsWith('2027')?toD(t).getMonth():0;sel=BYDATE.has(t)?t:sel}refresh();toGrowth(0,0);scrollTo(0,0)}
+  $('#who').hidden=!m;if(m)$('#who').textContent=m.name;const s=$('#stage');s.hidden=!m||view=='forest'||view=='calendar'||view=='guide';if(m)s.textContent=STAGES[Math.floor(growth(m.done.length,m))];}
+function go(n){skip();view=n;document.body.dataset.view=n=='join'?'welcome':n;if(n=='guide')gsel=null;if(n=='calendar'){const t=today();month=t.startsWith('2027')?toD(t).getMonth():0;sel=BYDATE.has(t)?t:sel}refresh();toGrowth(0,0);scrollTo(0,0)}
 const dlg=$('#dlg'),ask=h=>{dlg.innerHTML=h;dlg.open||dlg.showModal()};
 function enter(m){st.me=m.id;save();dlg.close();v=0;go('today')}
 function create(name){const t=today(),m={id:'m'+Date.now(),name,cat:form.cat,zone:form.zone,dist:form.dist,group:form.group,joined:t<START?START:t,done:[]};st.members.push(m);enter(m);cheer('種子種下了')}
@@ -358,6 +414,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(x.dayck){const i=+x.dayck;setDay(i,!has(i));$(`[data-dayck="${i}"]`)?.focus({preventScroll:true})}
   else if(x.dayall)setDay(+x.dayall,true);
   else if(x.go)go(x.go);
+  else if(x.gbook){skip();gsel={b:x.gbook};view='guide';document.body.dataset.view='guide';refresh();toGrowth(0,0);scrollTo(0,0)}
+  else if(x.gtopic){gsel={t:x.gtopic};refresh();scrollTo(0,0)}
+  else if('gback' in x){gsel=null;refresh();scrollTo(0,0)}
   else if(x.day){go('calendar');sel=x.day;month=toD(sel).getMonth();refresh();$('#pick').scrollIntoView({block:'center'})}
   else if(x.pick){sel=x.pick;refresh();$('#pick').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
   else if(x.m){month=+x.m;sel=null;refresh()}
