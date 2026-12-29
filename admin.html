@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一起讀經・一覽表</title>
+<style>
+:root{--pine:#1f3a2c;--ink:#1b211d;--soft:#5d665f;--line:#dfe3de;--mist:#f2f4f1;--water:#2f5d45;--fruit:#9c2a1c;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f5;color:var(--ink);font:15px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:24px;margin:0 0 2px}h2{font-size:19px;margin:28px 0 8px}
+.sub{color:var(--soft);margin:0 0 18px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+button,select{font:inherit;color:inherit}
+.btn{min-height:40px;padding:0 15px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-weight:500}
+.btn.p{background:var(--pine);color:#fff;border-color:var(--pine)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.btn.danger{color:var(--fruit);border-color:#e4c4bd}
+select{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card b{display:block;font-size:26px;color:var(--pine);line-height:1.1}
+.card span{font-size:13px;color:var(--soft)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+th{background:var(--mist);font-weight:700;color:var(--soft);font-size:13px}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.zone{margin-top:30px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:4px 16px 16px}
+.zone>summary{cursor:pointer;list-style:none;padding:14px 2px;font-size:18px;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.zone>summary::-webkit-details-marker{display:none}
+.zone>summary small{font-weight:400;color:var(--soft);font-size:14px}
+.dist{margin:14px 0 4px;font-weight:700;color:var(--water);font-size:15px}
+.pct{font-weight:700}.pct.lo{color:#b06a1c}.pct.hi{color:var(--water)}
+.ok{color:var(--water)}.no{color:var(--soft)}
+.gate{max-width:360px;margin:16vh auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px 22px;text-align:center}
+.gate input{width:100%;min-height:48px;border:2px solid var(--line);border-radius:8px;padding:0 14px;font-size:17px;margin:14px 0}
+.muted{color:var(--soft);font-size:13px}
+.tag{display:inline-block;background:var(--mist);border-radius:20px;padding:2px 10px;font-size:12px;color:var(--soft);margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="sub">載入中…</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const CHURCH=[
+ {id:'adult',name:'成人',zones:[
+  {z:'德民照看區',d:[{d:'德民區',g:['榮賜小組','德民小組','仕傑小組','子琳小組','莉容小組','能翔小組','堂嘉小組','冠新小組','長輝小組','忠和小組','謝佩君小組','金生小組','芳蘭小組','柏華小組','佑霖小組','弘甫小組','陶平小組','敬宗小組','文賢小組','凱盛小組','伯彰小組','秀娥小組','芷羚小組','耿晏小組','淑華小組','朝聖小組','順龍小組','富祥小組','柏淵小組','寶萱小組','千閔小組','筱瑩小組']},{d:'文泉區',g:['文泉小組','世偉小組','美娟小組','虹吟小組','美香小組','貞妃小組']},{d:'文靜區',g:['文靜小組','穎璁小組','姝姝小組','月卿小組']},{d:'景昇區',g:['采玉小組','淑芳小組','奕琳小組','忠成小組','義山小組','兆慧小組','宗欽小組']}]},
+  {z:'素卿照看區',d:[{d:'素卿區',g:['茗豐小組','睿紘小組','國基小組','世彤小組','麒惠小組','玉君小組','乃瑞小組','孟純小組']},{d:'劉方區',g:['劉方小組','秀娜小組','昌銘小組','沺佑小組']},{d:'如芬區',g:['如芬小組','雅倫小組','紫疄小組']},{d:'志靖區',g:['志靖小組','東宜小組','孟甄小組','璟菊小組','佳星小組']}]},
+  {z:'照旺照看區',d:[{d:'照旺區',g:['平平小組','燕治小組','秋梅小組','秀靜小組','玉華小組','存棟小組','滿妹小組','素琴小組','月雲小組','照旺小組','瑞蘭小組']}]},
+  {z:'文峰照看區',d:[{d:'文峰區',g:['文彥小組','淑珍小組','清錦小組','坤政小組','欣霓小組','文峰小組','孟香小組','文峰小組2']},{d:'明祈區',g:['明祈小組','騰立小組','錦生小組','千鎔小組','佑嘉小組','宏光小組']},{d:'玉貞區',g:['百美小組','惠蓮小組','雅雯小組','玉貞小組','孟霖小組','昭璇小組','會蘭小組']},{d:'沛宏區',g:['欣宏小組','湛展小組','文鸞小組','雅琇小組','沛宏小組','元祥小組']},{d:'柏宏區',g:['柏宏小組','大偉小組','敏恩小組','儷螢小組']}]},
+  {z:'婉琪照看區',d:[{d:'婉琪區',g:['冠人小組','佩紜小組','聖明小組','穎豪小組','進宏小組','瑛偉小組','麗萍小組','順裡小組']},{d:'祥竹區',g:['峰肇小組','傑生小組','祥竹小組','以慧小組','翊綺小組','貞云小組','于庭小組','郁婷小組','燈樹小組','家銘小組','沛芬小組','詩忠小組']},{d:'信一區',g:['靜賢小組','耀彬小組','照姬小組','亦靜小組','筱如小組','祥宇小組','信一小組','至怡小組','信一小組2']},{d:'紅朱區',g:['豐源小組','沛宸小組','光正小組','凌瑋小組','珮容小組']},{d:'靖栩區',g:['樂莉小組','文祥小組','靖晞小組','志賢小組','齡萱小組','立騰小組','志峰小組']}]},
+  {z:'白薇照看區',d:[{d:'家中區',g:['白薇小組','麗娥小組','于珊小組','宗福小組','文煜小組','湘涵小組']},{d:'迺安區',g:['翠珍小組','迺安小組','淑靜小組','佩如小組','遵好小組','淑屏小組']},{d:'潤森區',g:['潤森小組','幼綿小組','文卿小組','美蘭小組','玲玲小組','一娟小組','佩珊小組']}]},
+ ]},
+ {id:'dj',name:'DJ・社青',zones:[
+  {z:'恩蘋照看',d:[{d:'恩蘋區',g:['博恩組','廖杰組','洋洋組','馬妞組','舉尼組','湘鈴組','焦芸組','罐頭魚組','阿昌組','騰隻組','明帆組','元佩組','宸蓁組','漢龍組']}]},
+  {z:'穎捷照看',d:[{d:'穎捷區',g:['聖鍵組','敏勝組','廖罡組','馨黎組','圓偵組','李湘組','米佳組','祐君組','懿萱組','復聲組','湘涵組','濮濮組']}]},
+  {z:'海雲照看',d:[{d:'海雲區',g:['海雲組','文石組','柔均組','怡君組','岡儒組','炳宏組','許鈺組','奕榛組','采蓉組','瑄儀組']}]},
+  {z:'易瑄照看',d:[{d:'台北區',g:['韋彤組','以樂組']},{d:'易瑄區',g:['鈺承組','鎮遠組','岳勳組','郁庭組','詩妍組','心雅組','偉恆組']}]},
+  {z:'俊慶照看',d:[{d:'虹慈區',g:['虹慈組','小鮑組','亭儀組']},{d:'慶萱區',g:['慶萱組','鈺沛組']},{d:'曉荷區',g:['曉荷組','潔思組','瑞婷組','千瑜組']},{d:'仲彣區',g:['仲彣組','映歡組','采婕組','允聖組']}]},
+  {z:'晴湄照看',d:[{d:'益任區',g:['傑咪組','維蓉組','至德組','愛萊組','益任組']},{d:'志宏區',g:['易岑組','楓趴組','毅樹組','亦珊組','宸鑫組']},{d:'紫綾區',g:['曉莉組','南慶組','豐甄組','皓恩組']}]},
+ ]},
+];
+const catName=id=>(CHURCH.find(c=>c.id==id)||{}).name||id;
+
+/* ---------- 讀經進度（與會員頁一致） ---------- */
+const BOOKS='馬太福音 28,創世記 50,馬可福音 16,出埃及記 40,路加福音 24,利未記 27,約翰福音 21,民數記 36,使徒行傳 28,申命記 34,羅馬書 16,約書亞記 24,哥林多前書 16,士師記 21,哥林多後書 13,路得記 4,加拉太書 6,撒母耳記上 31,以弗所書 6,撒母耳記下 24,腓立比書 4,列王紀上 22,歌羅西書 4,列王紀下 25,帖撒羅尼迦前書 5,歷代志上 29,帖撒羅尼迦後書 3,歷代志下 36,提摩太前書 6,以斯拉記 10,提摩太後書 4,尼希米記 13,提多書 3,以斯帖記 10,腓利門書 1,約伯記 42,希伯來書 13,詩篇 150'.split(',').map(s=>{const[n,c]=s.split(' ');return{n,c:+c}});
+const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,toD=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
+const START='2027-01-04',END='2027-12-31',cny=s=>s>='2027-02-04'&&s<='2027-02-10';
+const DAYS=[];for(const d=toD(START);iso(d)<=END;d.setDate(d.getDate()+1)){const s=iso(d);if(d.getDay()%6&&!cny(s))DAYS.push({date:s,from:DAYS.length*3})}
+const TOTAL=DAYS.length*3,BYDATE=new Map(DAYS.map(d=>[d.date,d]));
+const todayISO=()=>iso(new Date());
+function stat(m){const done=Array.isArray(m.done)?m.done:[],set=new Set(done),t=todayISO();
+  const due=DAYS.filter(d=>d.date>=(m.joined||START)&&d.date<=t);
+  const expect=due.length*3,read=done.length;
+  const pc=expect?Math.min(100,Math.round(read/expect*100)):(read?100:null);
+  const d=BYDATE.get(t),todayRead=d?[0,1,2].some(k=>set.has(d.from+k)):null;
+  return{read,expect,pc,todayRead};}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 連線 ---------- */
+const C=window.BR_CONFIG||{};
+const sb=(C.supabaseUrl&&C.supabaseKey&&window.supabase)?window.supabase.createClient(C.supabaseUrl,C.supabaseKey):null;
+const P=new URLSearchParams(location.search);
+const scZone=P.get('zone'),scDist=P.get('dist'),scCat=P.get('cat');
+const scoped=!!(scZone||scDist||scCat);
+const app=document.getElementById('app');
+let MEMBERS=[],ADMIN=false;
+
+function gate(){app.innerHTML=`<div class="gate"><h1>一覽表後台</h1><p class="muted">請輸入管理密碼</p><input id="pw" type="password" autofocus><button class="btn p" style="width:100%" id="go">進入</button><p class="muted" id="err"></p></div>`;
+  const run=()=>{if(document.getElementById('pw').value===(C.adminPass||'__')){ADMIN=true;load();}else document.getElementById('err').textContent='密碼不對';};
+  document.getElementById('go').onclick=run;document.getElementById('pw').addEventListener('keydown',e=>{if(e.key=='Enter')run();});}
+
+async function load(){
+  if(!sb){app.innerHTML='<p class="sub">尚未設定 Supabase（config.js），無法讀取雲端資料。</p>';return;}
+  app.innerHTML='<p class="sub">讀取中…</p>';
+  const{data,error}=await sb.from('br_members').select('*');
+  if(error){app.innerHTML=`<p class="sub">讀取失敗：${esc(error.message)}<br><span class="muted">若訊息為找不到資料表，請先在 Supabase 執行 db/schema.sql。</span></p>`;return;}
+  MEMBERS=(data||[]).map(r=>({id:r.id,cat:r.cat,zone:r.zone,dist:r.dist,group:r.grp,name:r.name,team:r.team,joined:r.joined,done:r.done}));
+  render();
+}
+function inScope(m){return(!scCat||m.cat==scCat)&&(!scZone||m.zone==scZone)&&(!scDist||m.dist==scDist);}
+function agg(list){const read=list.reduce((s,m)=>s+stat(m).read,0);const pcs=list.map(m=>stat(m).pc).filter(x=>x!=null);const avg=pcs.length?Math.round(pcs.reduce((a,b)=>a+b,0)/pcs.length):null;const td=list.filter(m=>stat(m).todayRead===true).length;const tdDenom=list.filter(m=>stat(m).todayRead!==null).length;return{people:list.length,read,avg,td,tdDenom};}
+function pctCls(p){return p==null?'':p>=70?'pct hi':p<40?'pct lo':'pct';}
+
+function render(){
+  const list=MEMBERS.filter(inScope);
+  const title=scZone?scZone:scDist?scDist:scCat?catName(scCat):'福氣教會・全教會';
+  const a=agg(list);
+  let h=`<h1>一起讀經・一覽表</h1><p class="sub">${esc(title)}　<span class="tag">${todayISO()}</span></p>`;
+  h+=`<div class="cards"><div class="card"><b>${a.people}</b><span>報名人數</span></div><div class="card"><b>${a.read.toLocaleString()}</b><span>累計已讀章數</span></div><div class="card"><b>${a.avg==null?'—':a.avg+'%'}</b><span>平均完成率</span></div><div class="card"><b>${a.td}/${a.tdDenom}</b><span>今日已讀</span></div></div>`;
+  h+=`<div class="bar"><button class="btn p" id="csv">匯出一覽表（CSV）</button>${ADMIN?'<span class="muted">管理模式：可改名、刪除</span>':'<span class="muted">檢視模式</span>'}</div>`;
+  // group by cat->zone->dist->grp following CHURCH order
+  for(const c of CHURCH){
+    if(scCat&&c.id!=scCat)continue;
+    for(const z of c.zones){
+      if(scZone&&z.z!=scZone)continue;
+      const zlist=list.filter(m=>m.cat==c.id&&m.zone==z.z);
+      if(scoped?false:!zlist.length)continue; // 全覽時略過無人的照看區
+      if(!scoped&&!zlist.length)continue;
+      const za=agg(zlist);
+      h+=`<details class="zone" ${scoped?'open':(zlist.length?'open':'')}><summary><span>${esc(z.z)} <small>${c.name}</small></span><small>${za.people} 人・已讀 ${za.read.toLocaleString()} 章・平均 ${za.avg==null?'—':za.avg+'%'}・今日 ${za.td}/${za.tdDenom}</small></summary>`;
+      for(const d of z.d){
+        if(scDist&&d.d!=scDist)continue;
+        const dlist=zlist.filter(m=>m.dist==d.d);
+        if(!dlist.length)continue;
+        const da=agg(dlist);
+        h+=`<div class="dist">${esc(d.d)}　<span class="muted">${da.people} 人・已讀 ${da.read} 章・平均 ${da.avg==null?'—':da.avg+'%'}</span></div>`;
+        h+=`<table><thead><tr><th>小組</th><th>名字</th><th>小隊</th><th class="n">已讀</th><th class="n">完成率</th><th>今日</th>${ADMIN?'<th></th>':''}</tr></thead><tbody>`;
+        for(const g of d.g){
+          const gl=dlist.filter(m=>m.group==g).sort((x,y)=>stat(y).read-stat(x).read);
+          for(const m of gl){const s=stat(m);
+            h+=`<tr data-id="${esc(m.id)}"><td>${esc(g)}</td><td>${esc(m.name)}</td><td>${esc(m.team||'')}</td><td class="n">${s.read}</td><td class="n ${pctCls(s.pc)}">${s.pc==null?'—':s.pc+'%'}</td><td>${s.todayRead===null?'<span class="no">休</span>':s.todayRead?'<span class="ok">✓</span>':'<span class="no">—</span>'}</td>${ADMIN?`<td><button class="btn sm" data-ren="${esc(m.id)}">改名</button> <button class="btn sm danger" data-del="${esc(m.id)}">刪除</button></td>`:''}</tr>`;
+          }
+        }
+        // 未對應到小組清單的成員（資料異常）也列出
+        const known=new Set(d.g);
+        dlist.filter(m=>!known.has(m.group)).forEach(m=>{const s=stat(m);h+=`<tr data-id="${esc(m.id)}"><td>${esc(m.group)}?</td><td>${esc(m.name)}</td><td>${esc(m.team||'')}</td><td class="n">${s.read}</td><td class="n">${s.pc==null?'—':s.pc+'%'}</td><td></td>${ADMIN?`<td><button class="btn sm danger" data-del="${esc(m.id)}">刪除</button></td>`:''}</tr>`;});
+        h+=`</tbody></table>`;
+      }
+      h+=`</details>`;
+    }
+  }
+  if(!list.length)h+='<p class="sub">還沒有人報名。</p>';
+  app.innerHTML=h;
+  document.getElementById('csv').onclick=()=>exportCSV(list,title);
+  if(ADMIN)app.addEventListener('click',onAdmin);
+}
+
+function onAdmin(e){const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del){const m=MEMBERS.find(x=>x.id==b.dataset.del);if(m&&confirm(`確定刪除「${m.name}」（${m.group}）？此人進度會一併移除。`))delMember(m.id);}
+  else if(b.dataset.ren){const m=MEMBERS.find(x=>x.id==b.dataset.ren);if(!m)return;const nn=prompt('改成新的名字：',m.name);if(nn&&nn.trim())renMember(m.id,nn.trim());}
+}
+async function delMember(id){const{error}=await sb.from('br_members').delete().eq('id',id);if(error)return alert('刪除失敗：'+error.message);MEMBERS=MEMBERS.filter(m=>m.id!=id);render();}
+async function renMember(id,name){const{error}=await sb.from('br_members').update({name}).eq('id',id);if(error)return alert('改名失敗：'+error.message);const m=MEMBERS.find(x=>x.id==id);if(m)m.name=name;render();}
+
+function exportCSV(list,title){
+  const head=['類別','照看區','小區','小組','小隊','名字','報名日','已讀章數','期望章數','完成率%','今日'];
+  const rows=list.map(m=>{const s=stat(m);return[catName(m.cat),m.zone,m.dist,m.group,m.team||'',m.name,m.joined||'',s.read,s.expect,s.pc==null?'':s.pc,s.todayRead===null?'休息日':s.todayRead?'已讀':'未讀'];});
+  const csv=[head,...rows].map(r=>r.map(c=>{const v=String(c==null?'':c);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',')).join('\r\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`一起讀經_${title}_${todayISO()}.csv`;a.click();URL.revokeObjectURL(a.href);
+}
+
+if(scoped)load();else gate();
+</script>
+</body>
+</html>

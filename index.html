@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>福氣教會 2027 一起讀經</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--pine:#1f3a2c;--pine2:#33553f;--ink:#1b211d;--soft:#5d665f;--paper:#fff;--mist:#eff1ee;--line:#dfe3de;--water:#2f5d45;--waterbg:#fff;--fruit:#9c2a1c;--title:"Noto Serif TC","Songti TC","PMingLiU",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--title);font-weight:700;line-height:1.2;text-wrap:balance}
+[hidden]{display:none!important}
+
+#scene{position:relative;height:52svh;min-height:340px;overflow:hidden;background:linear-gradient(#7fa9cc,#d5dfe0 62%,#75853f 62%,#5b6d33)}
+body[data-view=calendar] #scene{height:30svh;min-height:210px}
+body[data-view=welcome] #scene{height:58svh}
+/* 照片堆疊：兩層交叉淡入 */
+#photos{position:absolute;inset:0}
+#photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;opacity:0;transition:opacity .6s ease,filter .5s ease}
+#photos img.on{opacity:1}
+#photos.shine img.on{filter:brightness(1.12) saturate(1.06)}
+/* 細雨 */
+#rain{position:absolute;inset:-25% -10%;pointer-events:none;opacity:0;transition:opacity .4s ease;background:repeating-linear-gradient(104deg,transparent 0 9px,rgba(222,236,246,.5) 9px 11px)}
+#rain.on{opacity:.5}
+body.rainy #rain.on{animation:rainfall .5s linear infinite}
+@keyframes rainfall{from{transform:translateY(-12%)}to{transform:translateY(12%)}}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0 0 auto;padding:max(14px,env(safe-area-inset-top)) 18px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;color:#fff;text-shadow:0 1px 10px #0f1f2e8c,0 0 2px #0f1f2e66}
+#scene::before{content:'';position:absolute;z-index:1;inset:0 0 auto;height:120px;background:linear-gradient(#14283a42,#14283a00);pointer-events:none}
+#hud{z-index:2}#hud h1{font-size:30px;letter-spacing:.01em}
+#hud p{font-size:15px;font-weight:500}
+.pill{min-height:44px;padding:0 16px;border-radius:8px;text-shadow:none;background:#ffffffe6;font-weight:500;font-size:15px;white-space:nowrap;color:var(--pine)}
+#stage{position:absolute;z-index:2;left:18px;bottom:26px;color:#fff;font-weight:700;font-size:15px;background:#16241db8;padding:5px 12px;border-radius:5px}
+#cheer{position:absolute;z-index:2;inset:auto 18px 40%;text-align:center;font:700 30px/1.3 var(--title);color:#fff;opacity:0;pointer-events:none;text-shadow:0 2px 18px #0b1a12,0 0 5px #0b1a12b0}
+#cheer.on{animation:cheer 2.4s ease both}
+@keyframes cheer{0%{opacity:0;transform:translateY(14px)}16%,76%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+
+#sheet{position:relative;margin-top:-10px;background:var(--paper);border-radius:10px 10px 0 0;padding:26px 18px 120px}
+#sheet>*{max-width:560px;margin-inline:auto}
+#nav{position:fixed;z-index:5;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px max(8px,env(safe-area-inset-bottom))}
+#nav button{min-height:54px;border-radius:8px;font-size:14px;color:var(--soft);display:grid;place-items:center;align-content:center;gap:1px}
+#nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav [aria-current]{color:var(--pine);font-weight:700;background:var(--mist)}
+
+.lead{color:var(--soft);margin-top:6px}
+.big{font-size:32px}
+.main{display:block;width:100%;min-height:56px;border-radius:8px;background:var(--pine);color:#fff;font-weight:700;font-size:18px;margin-top:20px;text-align:center}
+.main:active{background:var(--pine2)}.main:disabled{background:#b9cbc3;cursor:default}
+.alt{display:block;width:100%;min-height:50px;border-radius:8px;color:var(--pine);font-weight:700;margin-top:8px;text-align:center}
+.alt:hover{background:var(--mist)}
+
+.chs{list-style:none;margin:18px 0 0;padding:0}
+.chs li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.chs li:last-child{border:0}
+.ck{flex:1;display:flex;align-items:center;gap:15px;min-height:72px;text-align:left;font-size:19px;font-weight:500}
+.ck svg{flex:none;width:46px;height:46px}
+.ck .o{fill:#fff;stroke:#9fb0a4;stroke-width:2.2}.ck .f{fill:var(--water);transform:translateY(46px);transition:transform .55s cubic-bezier(.3,.9,.4,1)}
+.ck .t{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:26;stroke-dashoffset:26;transition:stroke-dashoffset .3s .3s}
+.ck[aria-checked=true] .f{transform:none}.ck[aria-checked=true] .o{stroke:var(--water)}.ck[aria-checked=true] .t{stroke-dashoffset:0}
+.ck[aria-checked=true] span{color:var(--soft)}
+.read{flex:none;min-height:44px;display:grid;place-items:center;padding:0 16px;border-radius:8px;border:1px solid #b9c3bb;background:#fff;color:var(--pine);font-weight:700;font-size:15px;text-decoration:none}
+.more{margin-top:30px}
+.more h2,.sec{font-size:23px;margin-bottom:4px}
+.row{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:58px;text-align:left;border-bottom:1px solid var(--line)}
+.row b{font-weight:500}.row small{font-size:14px;color:var(--soft);display:block}
+.row i{font-style:normal;color:var(--water);font-weight:700;font-size:15px;flex:none}
+
+.mon{display:flex;align-items:center;justify-content:space-between}
+.mon h2{font-size:28px}
+.mon button{width:48px;height:48px;border-radius:8px;background:var(--mist);font-size:22px;color:var(--pine)}.mon button:disabled{opacity:.3}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 3px;margin-top:14px;text-align:center}
+.cal span{font-size:14px;color:var(--soft)}
+.day{position:relative;aspect-ratio:1;max-width:58px;width:100%;margin:auto;border-radius:50%;font-weight:500;border:2px solid transparent}
+.day.on{border-color:#b4c4b9;background:linear-gradient(to top,var(--water) var(--p),#fff var(--p))}
+.day.full{color:#fff;border-color:var(--water)}.day.pre{border-style:dashed}.day.rest{color:#91a59c}
+.day.today::after{content:"";position:absolute;left:50%;bottom:-7px;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:var(--fruit)}
+.day.sel{outline:3px solid var(--pine);outline-offset:1px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:18px;font-size:14px;color:var(--soft)}
+.key span{display:flex;align-items:center;gap:6px}.key i{width:16px;height:16px;border-radius:8px;border:2px solid #b4c4b9}
+
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.nums b{display:block;font:700 34px/1.1 var(--title);color:var(--pine)}.nums span{font-size:14px;color:var(--soft)}
+.books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 20px;margin-top:10px}
+.bk{padding:10px 0;font-size:15px;font-weight:500}
+.bk div{display:flex;justify-content:space-between;gap:6px}.bk small{color:var(--soft);font-size:13px;font-weight:400;white-space:nowrap}
+.bk u{display:block;height:6px;border-radius:3px;background:var(--mist);margin-top:5px;overflow:hidden}.bk u::after{content:"";display:block;height:100%;width:var(--p);background:var(--water)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--mist);border-radius:8px;padding:4px;margin-bottom:22px}.seg button{min-height:44px;border-radius:6px;font-weight:500}.seg [aria-pressed=true]{background:#fff;font-weight:700;box-shadow:0 1px 3px #0002}
+.ms{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}.ms button{min-height:44px;border-radius:6px;background:var(--mist);font-size:15px}.ms [aria-pressed=true]{background:var(--pine);color:#fff;font-weight:700}
+.bk.ok u::after{background:var(--fruit)}.bk.ok small{color:#9c2a1c;font-weight:700}
+.fruitlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fruitlist span{display:inline-flex;align-items:center;gap:6px;background:#f6efe6;color:var(--fruit);border:1px solid #e4d3c4;border-radius:20px;padding:6px 14px;font-size:15px;font-weight:700}
+.fruitlist span::before{content:"";width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8623f,#9c2a1c)}
+
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
+.groups button{min-height:54px;border-radius:8px;background:var(--mist);font-weight:500}
+.groups button[aria-pressed=true]{background:var(--pine);color:#fff;font-weight:700}
+label{display:block;font-weight:700;margin-top:22px}
+input[type=text],input[type=date]{width:100%;min-height:54px;border:2px solid var(--line);border-radius:8px;padding:0 16px;font-size:18px;background:#fff;margin-top:6px}
+input:focus{border-color:var(--water);outline:0}
+.note{font-size:15px;color:var(--soft);margin-top:14px}
+dialog{border:0;border-radius:12px;padding:24px 22px;width:min(430px,calc(100vw - 32px));color:var(--ink);box-shadow:0 20px 60px #143d3255}
+dialog::backdrop{background:#143d3280}
+dialog h2{font-size:25px}
+input[type=range]{width:100%;height:44px;accent-color:var(--fruit)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.quick button{min-height:44px;padding:0 15px;border-radius:22px;background:var(--mist);font-weight:500;font-size:15px}
+.preview{margin-top:36px;text-align:center}.preview button{min-height:44px;padding:0 18px;border:1.5px dashed #a9b3ab;border-radius:8px;color:var(--soft);font-size:15px}
+
+@media(min-width:860px){
+ body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(400px,1fr)}
+ #scene,body[data-view] #scene{position:sticky;top:0;height:100vh}
+ #hud{padding:32px 40px}#hud h1{font-size:44px}#hud p{font-size:17px}#stage{left:40px;bottom:36px}
+ #sheet{margin:0;border-radius:0;padding:52px 40px 130px;min-height:100vh}
+ #nav{left:auto;width:calc(100vw * 1 / 2.15);min-width:400px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#cheer.on{animation-timing-function:steps(1)}#photos img{transition:none}body.rainy #rain.on{animation:none}}
+</style>
+</head>
+<body data-view="welcome">
+<section id="scene" aria-label="小樹">
+  <div id="photos" role="img" aria-label="溪水旁的小樹"></div>
+  <div id="rain" aria-hidden="true"></div>
+  <div id="hud"><div><h1 id="hT"></h1><p id="hS"></p></div><button class="pill" id="who" hidden></button></div>
+  <div id="stage" hidden></div>
+  <div id="cheer" role="status"></div>
+</section>
+<main id="sheet"></main>
+<nav id="nav" aria-label="主選單" hidden>
+  <button data-go="today"><svg viewBox="0 0 24 24"><path d="M12 3s6.500 7 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10 12 3 12 3z"/></svg>今日</button>
+  <button data-go="calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></svg>月曆</button>
+  <button data-go="tree"><svg viewBox="0 0 24 24"><path d="M12 21v-9M12 15l4-3M12 3a6 6 0 0 0-5.500 8.500A4 4 0 0 0 9 16h6a4 4 0 0 0 2.500-4.500A6 6 0 0 0 12 3z"/></svg>我的樹</button>
+  <button data-go="forest"><svg viewBox="0 0 24 24"><path d="M8 20v-6M8 4a4 4 0 0 0-3.500 6A3 3 0 0 0 6 15h4a3 3 0 0 0 1.500-5A4 4 0 0 0 8 4zM17 20v-4M17 9a3 3 0 0 0-2.500 5 2 2 0 0 0 1.500 3h2a2 2 0 0 0 1.500-3A3 3 0 0 0 17 9zM3 20h18"/></svg>樹林</button>
+</nav>
+<dialog id="dlg"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+{
+/* ============================================================
+   福氣教會組織樹：類別(成人/DJ・社青) → 照看區(牧區) → 區(小區) → 小組。
+   報名時逐層選到小組；每位成員記錄 cat/zone/dist/group 完整路徑。
+   全教會共用一份讀經進度（window.PLAN）與一份資料（db.key）。
+   資料來源：115年深度牧養名單（成人22區171組、DJ・社青12區72組）。
+   ============================================================ */
+const CHURCH=[
+ {id:'adult',name:'成人',zones:[
+  {z:'德民照看區',d:[{d:'德民區',g:['榮賜小組','德民小組','仕傑小組','子琳小組','莉容小組','能翔小組','堂嘉小組','冠新小組','長輝小組','忠和小組','謝佩君小組','金生小組','芳蘭小組','柏華小組','佑霖小組','弘甫小組','陶平小組','敬宗小組','文賢小組','凱盛小組','伯彰小組','秀娥小組','芷羚小組','耿晏小組','淑華小組','朝聖小組','順龍小組','富祥小組','柏淵小組','寶萱小組','千閔小組','筱瑩小組']},{d:'文泉區',g:['文泉小組','世偉小組','美娟小組','虹吟小組','美香小組','貞妃小組']},{d:'文靜區',g:['文靜小組','穎璁小組','姝姝小組','月卿小組']},{d:'景昇區',g:['采玉小組','淑芳小組','奕琳小組','忠成小組','義山小組','兆慧小組','宗欽小組']}]},
+  {z:'素卿照看區',d:[{d:'素卿區',g:['茗豐小組','睿紘小組','國基小組','世彤小組','麒惠小組','玉君小組','乃瑞小組','孟純小組']},{d:'劉方區',g:['劉方小組','秀娜小組','昌銘小組','沺佑小組']},{d:'如芬區',g:['如芬小組','雅倫小組','紫疄小組']},{d:'志靖區',g:['志靖小組','東宜小組','孟甄小組','璟菊小組','佳星小組']}]},
+  {z:'照旺照看區',d:[{d:'照旺區',g:['平平小組','燕治小組','秋梅小組','秀靜小組','玉華小組','存棟小組','滿妹小組','素琴小組','月雲小組','照旺小組','瑞蘭小組']}]},
+  {z:'文峰照看區',d:[{d:'文峰區',g:['文彥小組','淑珍小組','清錦小組','坤政小組','欣霓小組','文峰小組','孟香小組','文峰小組2']},{d:'明祈區',g:['明祈小組','騰立小組','錦生小組','千鎔小組','佑嘉小組','宏光小組']},{d:'玉貞區',g:['百美小組','惠蓮小組','雅雯小組','玉貞小組','孟霖小組','昭璇小組','會蘭小組']},{d:'沛宏區',g:['欣宏小組','湛展小組','文鸞小組','雅琇小組','沛宏小組','元祥小組']},{d:'柏宏區',g:['柏宏小組','大偉小組','敏恩小組','儷螢小組']}]},
+  {z:'婉琪照看區',d:[{d:'婉琪區',g:['冠人小組','佩紜小組','聖明小組','穎豪小組','進宏小組','瑛偉小組','麗萍小組','順裡小組']},{d:'祥竹區',g:['峰肇小組','傑生小組','祥竹小組','以慧小組','翊綺小組','貞云小組','于庭小組','郁婷小組','燈樹小組','家銘小組','沛芬小組','詩忠小組']},{d:'信一區',g:['靜賢小組','耀彬小組','照姬小組','亦靜小組','筱如小組','祥宇小組','信一小組','至怡小組','信一小組2']},{d:'紅朱區',g:['豐源小組','沛宸小組','光正小組','凌瑋小組','珮容小組']},{d:'靖栩區',g:['樂莉小組','文祥小組','靖晞小組','志賢小組','齡萱小組','立騰小組','志峰小組']}]},
+  {z:'白薇照看區',d:[{d:'家中區',g:['白薇小組','麗娥小組','于珊小組','宗福小組','文煜小組','湘涵小組']},{d:'迺安區',g:['翠珍小組','迺安小組','淑靜小組','佩如小組','遵好小組','淑屏小組']},{d:'潤森區',g:['潤森小組','幼綿小組','文卿小組','美蘭小組','玲玲小組','一娟小組','佩珊小組']}]},
+ ]},
+ {id:'dj',name:'DJ・社青',zones:[
+  {z:'恩蘋照看',d:[{d:'恩蘋區',g:['博恩組','廖杰組','洋洋組','馬妞組','舉尼組','湘鈴組','焦芸組','罐頭魚組','阿昌組','騰隻組','明帆組','元佩組','宸蓁組','漢龍組']}]},
+  {z:'穎捷照看',d:[{d:'穎捷區',g:['聖鍵組','敏勝組','廖罡組','馨黎組','圓偵組','李湘組','米佳組','祐君組','懿萱組','復聲組','湘涵組','濮濮組']}]},
+  {z:'海雲照看',d:[{d:'海雲區',g:['海雲組','文石組','柔均組','怡君組','岡儒組','炳宏組','許鈺組','奕榛組','采蓉組','瑄儀組']}]},
+  {z:'易瑄照看',d:[{d:'台北區',g:['韋彤組','以樂組']},{d:'易瑄區',g:['鈺承組','鎮遠組','岳勳組','郁庭組','詩妍組','心雅組','偉恆組']}]},
+  {z:'俊慶照看',d:[{d:'虹慈區',g:['虹慈組','小鮑組','亭儀組']},{d:'慶萱區',g:['慶萱組','鈺沛組']},{d:'曉荷區',g:['曉荷組','潔思組','瑞婷組','千瑜組']},{d:'仲彣區',g:['仲彣組','映歡組','采婕組','允聖組']}]},
+  {z:'晴湄照看',d:[{d:'益任區',g:['傑咪組','維蓉組','至德組','愛萊組','益任組']},{d:'志宏區',g:['易岑組','楓趴組','毅樹組','亦珊組','宸鑫組']},{d:'紫綾區',g:['曉莉組','南慶組','豐甄組','皓恩組']}]},
+ ]},
+];
+const CHURCH_NAME='福氣教會';
+const catById=id=>CHURCH.find(c=>c.id==id);
+const zonesOf=id=>catById(id)?.zones||[];
+const distsOf=(id,z)=>zonesOf(id).find(x=>x.z==z)?.d||[];
+const groupsOf=(id,z,d)=>distsOf(id,z).find(x=>x.d==d)?.g||[];
+const PHOTOS=['photos/stage0.webp','photos/stage1.webp','photos/stage2.webp','photos/stage3.webp','photos/stage4.webp','photos/stage5.webp','photos/stage6.webp'];
+const FOREST='photos/forest.webp';
+
+/* ---------- 讀經進度 ---------- */
+const BOOKS='馬太福音 28 MAT,創世記 50 GEN,馬可福音 16 MRK,出埃及記 40 EXO,路加福音 24 LUK,利未記 27 LEV,約翰福音 21 JHN,民數記 36 NUM,使徒行傳 28 ACT,申命記 34 DEU,羅馬書 16 ROM,約書亞記 24 JOS,哥林多前書 16 1CO,士師記 21 JDG,哥林多後書 13 2CO,路得記 4 RUT,加拉太書 6 GAL,撒母耳記上 31 1SA,以弗所書 6 EPH,撒母耳記下 24 2SA,腓立比書 4 PHP,列王紀上 22 1KI,歌羅西書 4 COL,列王紀下 25 2KI,帖撒羅尼迦前書 5 1TH,歷代志上 29 1CH,帖撒羅尼迦後書 3 2TH,歷代志下 36 2CH,提摩太前書 6 1TI,以斯拉記 10 EZR,提摩太後書 4 2TI,尼希米記 13 NEH,提多書 3 TIT,以斯帖記 10 EST,腓利門書 1 PHM,約伯記 42 JOB,希伯來書 13 HEB,詩篇 150 PSA'
+ .split(',').map(s=>{const [n,c,u]=s.split(' ');return{n,c:+c,u}});
+const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,toD=s=>{const [y,m,d]=s.split('-');return new Date(+y,m-1,+d)},WK='日一二三四五六';
+const nice=s=>{const d=toD(s);return`${d.getMonth()+1}月${d.getDate()}日 星期${WK[d.getDay()]}`},short=s=>{const d=toD(s);return`${d.getMonth()+1}/${d.getDate()}（${WK[d.getDay()]}）`};
+const START='2027-01-04',END='2027-12-31',cny=s=>s>='2027-02-04'&&s<='2027-02-10';
+const DAYS=[];
+for(const d=toD(START);iso(d)<=END;d.setDate(d.getDate()+1)){const s=iso(d);if(d.getDay()%6&&!cny(s))DAYS.push({date:s,from:DAYS.length*3})}
+const TOTAL=DAYS.length*3,CH=[];
+BOOKS.forEach((b,i)=>{b.from=CH.length;for(let k=1;k<=b.c&&CH.length<TOTAL;k++)CH.push({b:i,k});b.to=CH.length});
+const BYDATE=new Map(DAYS.map(d=>[d.date,d]));
+const label=d=>{const g=[];for(let i=d.from;i<d.from+3;i++){const{b,k}=CH[i],l=g[g.length-1];l&&l.b==b?l.z=k:g.push({b,a:k,z:k})}return g.map(x=>`${BOOKS[x.b].n} ${x.a}${x.z>x.a?'–'+x.z:''}`).join('、')};
+window.PLAN={DAYS,CH,BOOKS,TOTAL,label};
+
+/* ---------- 資料存取（正式版改接 Google 試算表，只需替換 db） ---------- */
+const CFG=window.BR_CONFIG||{};
+const sb=(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey):null;
+const CLOUD=!!sb;/* 有填 Supabase ⇒ 雲端多人共用；留空 ⇒ 單機預覽 */
+const db={key:'read2027-fuqi',load(){try{return JSON.parse(localStorage.getItem(this.key))||{}}catch{return{}}},save(s){try{localStorage.setItem(this.key,JSON.stringify(s))}catch{}}};
+const st=Object.assign({members:[],me:null,sim:START},db.load());
+/* ---------- 雲端同步（Supabase） ---------- */
+const toRow=m=>({id:m.id,cat:m.cat,zone:m.zone,dist:m.dist,grp:m.group,name:m.name,team:m.team||null,joined:m.joined,done:m.done||[],updated_at:new Date().toISOString()});
+const fromRow=r=>({id:r.id,cat:r.cat,zone:r.zone,dist:r.dist,group:r.grp,name:r.name,team:r.team||undefined,joined:r.joined,done:Array.isArray(r.done)?r.done:[]});
+function cloudUpsert(m){if(!CLOUD||!m||m.demo)return;sb.from('br_members').upsert(toRow(m)).then(({error})=>{if(error)console.warn('雲端寫入失敗：',error.message)})}
+async function cloudLoad(){if(!CLOUD)return;try{const{data,error}=await sb.from('br_members').select('*');if(error)throw error;const rows=data.map(fromRow),meId=st.me,cache=st.members;st.members=rows;
+  if(meId&&!rows.some(r=>r.id==meId)){const mine=cache.find(m=>m.id==meId);if(mine){st.members.push(mine);cloudUpsert(mine)}}
+  db.save(st);refresh();toGrowth(0,0)}catch(e){console.warn('雲端讀取失敗：',e.message)}}
+/* 預覽用（單機模式才有）：某小組還沒有人時臨時放三位示範成員。 */
+const inGroup=(cat,zone,dist,group)=>st.members.filter(m=>m.cat==cat&&m.zone==zone&&m.dist==dist&&m.group==group);
+function ensureDemo(cat,zone,dist,group){if(CLOUD||inGroup(cat,zone,dist,group).length)return;
+  ['小恩','阿信','雅文'].forEach((n,j)=>st.members.push({id:`demo-${cat}-${zone}-${dist}-${group}-${j}`,name:n,cat,zone,dist,group,joined:START,done:[],demo:1}));save()}
+const me=()=>st.members.find(m=>m.id==st.me),today=()=>st.sim||iso(new Date());
+const save=()=>{db.save(st);if(CLOUD){const m=me();if(m)cloudUpsert(m)}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),$=q=>document.querySelector(q);
+const has=i=>me().done.includes(i),cnt=d=>[0,1,2].filter(k=>has(d.from+k)).length;
+const startIdx=m=>{const d=DAYS.find(d=>d.date>=m.joined);return d?d.from:TOTAL-3};
+
+/* ---------- 成長階段 ---------- */
+const STAGES=['等待發芽的種子','發芽了','小苗','小樹','枝葉茂盛','開花的大樹','結滿果子的大樹'];
+const marks=m=>{const T=TOTAL-startIdx(m),r=[1,Math.min(15,Math.ceil(T*.1)),Math.min(28,Math.ceil(T*.2)),Math.round(180*T/765),Math.round(384*T/765),T];for(let i=1;i<6;i++)r[i]=Math.min(T,Math.max(r[i],r[i-1]+1));return r};
+const growth=(c,m)=>{const t=[0,...marks(m)];let i=0;while(i<6&&c>=t[i+1])i++;return i>=6?6:i+(c-t[i])/(t[i+1]-t[i])};
+const fruitsOf=m=>{const s=new Set(m.done);return BOOKS.map((b,i)=>i).filter(i=>BOOKS[i].to-BOOKS[i].from==BOOKS[i].c&&CH.slice(BOOKS[i].from,BOOKS[i].to).every((_,k)=>s.has(BOOKS[i].from+k)))};
+
+/* ---------- 照片場景控制（取代 3D；成長→照片、柔和淡入、打勾細雨） ---------- */
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const SC=(()=>{
+ const box=$('#photos'),rainEl=$('#rain');
+ [FOREST,...PHOTOS].forEach(src=>{const i=new Image();i.src=src});   // 預先載入
+ const layers=[document.createElement('img'),document.createElement('img')];
+ layers.forEach(im=>{im.alt='';im.decoding='async';box.append(im)});
+ let front=0,curSrc='',busyUntil=0,rainT;
+ const imgFor=v=>PHOTOS[Math.max(0,Math.min(PHOTOS.length-1,Math.round(v/6*(PHOTOS.length-1))))];
+ const show=src=>{if(src===curSrc)return;curSrc=src;const back=1-front;layers[back].src=src;layers[back].classList.add('on');layers[front].classList.remove('on');front=back};
+ const render=o=>show(o.view=='forest'?FOREST:imgFor(o.v));
+ const rain=()=>{if(reduce)return;document.body.classList.add('rainy');rainEl.classList.add('on');busyUntil=performance.now()+1700;clearTimeout(rainT);rainT=setTimeout(()=>{rainEl.classList.remove('on');document.body.classList.remove('rainy')},1700)};
+ const stopRain=()=>{clearTimeout(rainT);rainEl.classList.remove('on');document.body.classList.remove('rainy');busyUntil=0};
+ return{ready:1,
+  set(o){render(o)},
+  grow(o){render(o);if(o.rain)rain()},
+  shine(){if(reduce)return;box.classList.add('shine');clearTimeout(this._s);this._s=setTimeout(()=>box.classList.remove('shine'),900)},
+  skip(){stopRain()},
+  busy(){return performance.now()<busyUntil}};
+})();
+window.SC=SC;
+
+let view='welcome',scope='all',fruitsShown=[],v=0;
+const TREES={all:36,group:7};
+const dueRatio=()=>DAYS.filter(d=>d.date<=today()).length*3;
+const sceneState=()=>{const m=me();fruitsShown=m?fruitsOf(m):BOOKS.slice(0,37).map((_,i)=>i);v=m?growth(m.done.length,m):6;return{v,view,trees:scope=='all'?29:7}};
+const toGrowth=(a,d)=>{const s=sceneState();if(window.SC?.ready)d?SC.grow(s):SC.set(s)};
+function water(fullDay,from){const m=me(),a=Math.floor(growth(from,m)),b=Math.floor(growth(m.done.length,m)),old=fruitsShown,gain=fruitsOf(m).filter(i=>!old.includes(i));
+  const msg=b>a?(b==1?'種子發芽了':`長成${STAGES[b]}了`):gain.length?`讀完${BOOKS[gain[0]].n}，結了一顆果子`:fullDay?'今天的水澆好了':'';
+  const s=sceneState();if(window.SC?.ready)SC.grow({...s,rain:1});
+  clearTimeout(water.t);water.t=setTimeout(()=>{if(fullDay||b>a)window.SC?.shine?.();if(msg)cheer(msg)},reduce?0:1500)}
+const skip=()=>{clearTimeout(water.t);window.SC?.skip?.();$('#cheer').classList.remove('on')};
+const cheer=s=>{const c=$('#cheer');c.textContent=s;c.classList.remove('on');void c.offsetWidth;c.classList.add('on')};
+
+/* ---------- 打勾 ---------- */
+function setCh(list,on){const m=me(),from=m.done.length,s=new Set(m.done);list.forEach(i=>on?s.add(i):s.delete(i));m.done=[...s].sort((a,b)=>a-b);m.last=today();save();
+  const d=DAYS[Math.floor(list[0]/3)];if(on&&m.done.length>from)water(cnt(d)==3,from);else toGrowth(0,500);refresh()}
+const drop=()=>`<svg viewBox="0 0 46 46" aria-hidden="true"><defs><clipPath id="dp"><circle cx="23" cy="23" r="16.500"/></clipPath></defs><circle class="o" cx="23" cy="23" r="16.500"/><g clip-path="url(#dp)"><rect class="f" width="46" height="46"/></g><path class="t" d="M15.500 23.500l5.500 5.500 10-11"/></svg>`;
+const chapters=d=>`<ul class="chs">${[0,1,2].map(k=>{const i=d.from+k,c=CH[i],b=BOOKS[c.b],u=c.b==37?'篇':'章';return`<li><button class="ck" role="checkbox" aria-checked="${has(i)}" data-ch="${i}">${drop()}<span>${b.n} ${c.k} ${u}</span></button><a class="read" href="https://www.bible.com/bible/46/${b.u}.${c.k}" target="_blank" rel="noopener" aria-label="閱讀${b.n} ${c.k} ${u}">閱讀</a></li>`}).join('')}</ul>`;
+const allBtn=d=>`<button class="main" data-all="${d.from}" ${cnt(d)==3?'disabled':''}>${cnt(d)==3?'這三章都讀完了':'三章都讀完了'}</button>`;
+const unread=()=>{const m=me();return DAYS.filter(d=>d.date>=m.joined&&d.date<today()&&cnt(d)<3)};
+const rowOf=d=>`<button class="row" data-day="${d.date}"><b>${label(d)}<small>${short(d.date)}</small></b><i>${cnt(d)?`已讀 ${cnt(d)} 章`:'補讀'}</i></button>`;
+
+/* ---------- 畫面 ---------- */
+let month=0,sel=null,form={cat:null,zone:null,dist:null,group:null,mode:'new',name:''};
+const tools='<div class="preview"><button data-act="tools">預覽工具</button></div>';
+const V={
+ welcome:()=>`<h2 class="big">種下你的樹</h2><p class="lead">${CHURCH_NAME}一起讀經。從 1 月 4 日開始，平日每天三章。讀一章，就為它澆一次水。</p><button class="main" data-act="join">我要報名</button><button class="alt" data-act="login">我報名過了</button>${tools}`,
+ join(){const {cat,zone,dist,group,mode}=form,old=mode=='old';
+  const parts=[cat&&catById(cat).name,zone,dist,group].filter(Boolean);
+  const path=parts.length?`<p class="lead">${parts.join('　›　')}</p>`:`<p class="lead">${old?'一層一層選到你的小組，再點自己的名字。':'一層一層選到你的小組，再寫下名字。'}</p>`;
+  const pick=(hint,label,items,key)=>`<h3 class="sec" style="margin-top:22px">${hint}</h3><div class="groups" role="group" aria-label="${hint}">${items.map(it=>`<button data-choose="${key}" data-val="${esc(it.v)}">${esc(it.t)}</button>`).join('')}</div>`;
+  let body;
+  if(!cat)body=pick('選擇類別','',CHURCH.map(c=>({v:c.id,t:c.name})),'cat');
+  else if(!zone)body=pick('選擇牧區（照看區）','',zonesOf(cat).map(z=>({v:z.z,t:z.z})),'zone');
+  else if(!dist)body=pick('選擇小區','',distsOf(cat,zone).map(d=>({v:d.d,t:d.d})),'dist');
+  else if(!group)body=pick('選擇小組','',groupsOf(cat,zone,dist).map(g=>({v:g,t:g})),'group');
+  else if(old){const list=inGroup(cat,zone,dist,group);
+   body=`<h3 class="sec" style="margin-top:22px">${esc(group)}</h3>${list.map(m=>`<button class="row" data-login="${m.id}"><b>${esc(m.name)}${m.demo?'<small>示範成員</small>':''}</b><i>這是我</i></button>`).join('')||'<p class="note">這個小組還沒有人報名。</p>'}`;}
+  else body=`<h3 class="sec" style="margin-top:22px">${esc(group)}</h3><label for="nm">你的名字</label><input type="text" id="nm" maxlength="20" autocomplete="name" value="${esc(form.name||'')}"><p class="note">你的區長和牧者看得到你的讀經進度，方便關心與代禱。其他人看不到你的個人進度。</p><button class="main" data-act="signup">種下種子</button>`;
+  return`<h2 class="big">${old?'找回我的小樹':'報名'}</h2>${path}${body}<button class="alt" data-act="back">返回</button>`},
+ today(){const t=today(),d=BYDATE.get(t),m=me(),u=unread();
+  if(t<START){const n=Math.round((toD(START)-toD(t))/864e5);return`<h2 class="big">再 ${n} 天，一起開始</h2><p class="lead">種子已經種好了。第一天 ${short(START)} 讀${label(DAYS[0])}。</p>${tools}`}
+  if(t>END)return`<h2 class="big">2027 年的旅程完成了</h2><p class="lead">你讀了 ${m.done.length} 章，仍然可以到月曆補讀。</p>${tools}`;
+  const gap=m.last&&(toD(t)-toD(m.last))/864e5>=7;
+  const next=u.slice(0,3),more=next.length?`<section class="more"><h2>${d?'可以補讀':'從這裡繼續'}</h2>${next.map(rowOf).join('')}</section>`:'';
+  if(!d)return`<h2 class="big">今天休息</h2><p class="lead">${cny(t)?'春節期間暫停讀經，2/11（四）再一起繼續。':'週末沒有新進度，好好安息。'}${next.length?'想補讀的話，小樹也在等你。':''}</p>${more}${tools}`;
+  return`<h2 class="big">${label(d)}</h2><p class="lead">${cnt(d)==3?'今天的水澆好了，小樹又長大一點。':gap?'歡迎回來，小樹在等你澆水。':cnt(d)?`還有 ${3-cnt(d)} 章，慢慢來。`:'讀一章，澆一次水。'}</p>${chapters(d)}${allBtn(d)}${more}${tools}`},
+ calendar(){const f=new Date(2027,month,1).getDay(),n=new Date(2027,month+1,0).getDate(),m=me();
+  let c=[...'日一二三四五六'].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(f);
+  for(let i=1;i<=n;i++){const s=`2027-${pad(month+1)}-${pad(i)}`,d=BYDATE.get(s),k=d?cnt(d):0;c+=d?`<button class="day on ${k==3?'full':''} ${s<m.joined?'pre':''} ${s==today()?'today':''} ${s==sel?'sel':''}" style="--p:${k*33.4}%" data-pick="${s}" aria-label="${nice(s)}，已讀 ${k} 章">${i}</button>`:`<div class="day rest ${s==today()?'today':''}" style="display:grid;place-items:center">${i}</div>`}
+  const d=BYDATE.get(sel);
+  return`<div class="mon"><button data-mon="-1" aria-label="上個月" ${month?'':'disabled'}>‹</button><h2>${month+1} 月</h2><button data-mon="1" aria-label="下個月" ${month<11?'':'disabled'}>›</button></div><div class="ms" role="group" aria-label="選擇月份">${[...Array(12)].map((_,i)=>`<button data-m="${i}" aria-pressed="${i==month}">${i+1}月</button>`).join('')}</div><div class="cal">${c}</div><div class="key"><span><i style="background:var(--water);border-color:var(--water)"></i>讀完</span><span><i style="background:linear-gradient(to top,var(--water) 40%,#fff 40%)"></i>讀了一些</span><span><i></i>未讀</span>${m.joined>START?'<span><i style="border-style:dashed"></i>報名前，可補讀</span>':''}<span>沒有圓圈是休息日</span></div>${d?`<section class="more" id="pick"><p class="lead">${nice(d.date)}</p><h2 style="font-size:27px">${label(d)}</h2>${chapters(d)}${allBtn(d)}</section>`:''}`},
+ tree(){const m=me(),c=m.done.length,mk=marks(m),i=Math.floor(growth(c,m)),due=DAYS.filter(d=>d.date>=m.joined&&d.date<=today()),dn=due.reduce((s,d)=>s+cnt(d),0),pc=due.length?Math.round(dn/due.length/3*100):0,s=new Set(m.done),fr=fruitsOf(m);
+  return`<h2 class="big">${STAGES[i]}</h2><p class="lead">${i<6?`再讀 ${mk[i]-c} 章，會變成「${STAGES[i+1]}」。`:'像一棵樹栽在溪水旁，按時候結果子。'}</p><div class="nums"><div><b>${c}</b><span>已讀章數</span></div><div><b>${pc}%</b><span>報名後完成率</span></div><div><b>${fr.length}</b><span>結出的果子</span></div></div>${teamSection(m)}${fr.length?`<h2 class="sec" style="margin-top:24px">已讀完的書卷</h2><p class="lead" style="margin:0">讀完一卷，結一顆果子。</p><div class="fruitlist">${fr.map(i=>`<span>${BOOKS[i].n}</span>`).join('')}</div>`:''}<h2 class="sec" style="margin-top:24px">今年的書卷</h2><div class="books">${BOOKS.map(b=>{const n=b.to-b.from,r=CH.slice(b.from,b.to).filter((_,k)=>s.has(b.from+k)).length,ok=r==b.c;return`<div class="bk ${ok?'ok':''}"><div><span>${b.n}</span><small>${ok?'結果子了':`${r}/${n}`}</small></div><u style="--p:${r/n*100}%"></u></div>`}).join('')}</div>${tools}`},
+ forest(){const m=me(),g=scope=='group';
+  const pool=(g?st.members.filter(x=>x.cat==m.cat&&x.zone==m.zone&&x.dist==m.dist&&x.group==m.group):st.members).filter(x=>!x.demo||!CLOUD);
+  const people=pool.length||1,all=pool.reduce((s,x)=>s+(x.done?.length||0),0),T=people*TOTAL;
+  return`<div class="seg"><button data-scope="all" aria-pressed="${!g}">${CHURCH_NAME}</button><button data-scope="group" aria-pressed="${g}">${esc(m.group)}</button></div><h2 class="big">${g?esc(m.group):CHURCH_NAME}一起讀了<br>${all.toLocaleString()} 章</h2><p class="lead">${people.toLocaleString()} 棵樹，一起長成溪水旁的樹林。</p><div class="bk" style="margin-top:20px"><div><span>全年目標</span><small>${T.toLocaleString()} 章</small></div><u style="--p:${Math.max(.6,T?all/T*100:0)}%;height:10px"></u></div><p class="note">樹林不標名字，也不排名。${CLOUD?'':'預覽中其他人的樹與章數為示範資料。'}</p>${tools}`}
+};
+/* ---------- 小隊（3–4 人，互相扶持）---------- */
+const TEAM_RULE='loose';/* loose：多數讀到就同心；strict：全員讀到才同心 */
+const mates=m=>m.team?st.members.filter(x=>x.cat==m.cat&&x.zone==m.zone&&x.dist==m.dist&&x.group==m.group&&x.team==m.team):[m];
+const readToday=m=>{const d=BYDATE.get(today());return d?[0,1,2].some(k=>m.done.includes(d.from+k)):null};
+function teamSection(m){
+  if(!m.team)return`<section class="more"><h2>我的小隊</h2><p class="lead">揪 3–4 位組員一隊，彼此扶持、一起讀。有人慢了，隊友可以關心、代禱。</p><button class="alt" data-act="team">揪一隊</button></section>`;
+  const ts=mates(m),d=BYDATE.get(today());
+  const rows=ts.map(x=>{const r=readToday(x);return`<div class="row"><b>${esc(x.name)}${x.id==m.id?' <small>你</small>':''}</b>${d?(r?'<i>今天澆水了</i>':(x.id==m.id?'<i style="color:var(--soft)">還沒澆水</i>':`<button class="read" data-cheer="${esc(x.name)}">幫TA加油</button>`)):'<i style="color:var(--soft)">休息日</i>'}</div>`}).join('');
+  let note='';
+  if(d){const done=ts.filter(readToday).length,n=ts.length,need=TEAM_RULE=='strict'?n:Math.ceil(n/2);
+    note=done>=need?'<p class="note" style="color:var(--water);font-weight:700">今天小隊同心，園圃一起長大了。</p>':`<p class="note">今天 ${done}/${n} 人澆水，再 ${need-done} 人就同心達標。慢慢來，彼此扶持。</p>`}
+  return`<section class="more"><h2>我的小隊・${esc(m.team)}</h2>${rows}${note}<button class="alt" data-act="teamLeave">換一隊 / 退出</button></section>`;
+}
+function refresh(){$('#sheet').innerHTML=V[view]();const m=me();
+  $('#nav').hidden=!m||view=='welcome'||view=='join';document.querySelectorAll('#nav button').forEach(b=>b.dataset.go==view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('#hT').textContent=m?`${toD(today()).getMonth()+1}月${toD(today()).getDate()}日`:'2027 一起讀經';$('#hS').textContent=m?`星期${WK[toD(today()).getDay()]}`:CHURCH_NAME;
+  $('#who').hidden=!m;if(m)$('#who').textContent=m.name;const s=$('#stage');s.hidden=!m||view=='forest'||view=='calendar';if(m)s.textContent=STAGES[Math.floor(growth(m.done.length,m))];}
+function go(n){skip();view=n;document.body.dataset.view=n=='join'?'welcome':n;if(n=='calendar'){const t=today();month=t.startsWith('2027')?toD(t).getMonth():0;sel=BYDATE.has(t)?t:sel}refresh();toGrowth(0,0);scrollTo(0,0)}
+const dlg=$('#dlg'),ask=h=>{dlg.innerHTML=h;dlg.open||dlg.showModal()};
+function enter(m){st.me=m.id;save();dlg.close();v=0;go('today')}
+function create(name){const t=today(),m={id:'m'+Date.now(),name,cat:form.cat,zone:form.zone,dist:form.dist,group:form.group,joined:t<START?START:t,done:[]};st.members.push(m);enter(m);cheer('種子種下了')}
+function jump(n){const m=me();if(!m)return;m.joined=START;m.done=Array.from({length:n},(_,i)=>i);const d=DAYS[Math.max(0,Math.ceil(n/3)-1)];st.sim=d.date;m.last=st.sim;save();refresh();toGrowth(0,0)}
+function toolbox(){const m=me();ask(`<h2>預覽工具</h2><p class="note" style="margin-top:4px">只在預覽版出現，正式版會拿掉。</p><label for="sd">模擬今天的日期</label><input type="date" id="sd" min="2026-12-29" max="2027-12-31" value="${today()}">${m?`<label for="gr">小樹成長：<span id="gl">${m.done.length}</span> 章</label><input type="range" id="gr" min="0" max="${TOTAL}" value="${m.done.length}"><div class="quick">${[0,1,15,28,180,384,765].map(n=>`<button data-jump="${n}">${n} 章</button>`).join('')}</div>`:''}<button class="main" data-act="close">完成</button><button class="alt" data-act="reset">清除資料，重新報名</button>`)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+  if(x.ch){const i=+x.ch;setCh([i],!has(i));$(`[data-ch="${i}"]`)?.focus({preventScroll:true})}
+  else if(x.all)setCh([0,1,2].map(k=>+x.all+k),true);
+  else if(x.go)go(x.go);
+  else if(x.day){go('calendar');sel=x.day;month=toD(sel).getMonth();refresh();$('#pick').scrollIntoView({block:'center'})}
+  else if(x.pick){sel=x.pick;refresh();$('#pick').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+  else if(x.m){month=+x.m;sel=null;refresh()}
+  else if(x.scope){scope=x.scope;refresh();toGrowth(0,0)}
+  else if(x.mon){month+=+x.mon;sel=null;refresh()}
+  else if(x.choose){const val=x.val;form.name=$('#nm')?.value||form.name;
+    if(x.choose=='cat'){form.cat=val;form.zone=form.dist=form.group=null}
+    else if(x.choose=='zone'){form.zone=val;form.dist=form.group=null}
+    else if(x.choose=='dist'){form.dist=val;form.group=null}
+    else if(x.choose=='group'){form.group=val;if(form.mode=='old')ensureDemo(form.cat,form.zone,form.dist,val)}
+    refresh()}
+  else if(x.login){const m=st.members.find(m=>m.id==x.login);ask(`<h2>你是${esc(m.name)}嗎？</h2><p class="lead">${esc(m.group)}</p><button class="main" data-yes="${m.id}">是，這是我</button><button class="alt" data-act="close">不是，重新選</button>`)}
+  else if(x.yes)enter(st.members.find(m=>m.id==x.yes));
+  else if(x.jump){jump(+x.jump);$('#gr').value=x.jump;$('#gl').textContent=x.jump;$('#sd').value=today()}
+  else if(b.id=='who'){const m=me();ask(`<h2>${esc(m.name)}</h2><p class="lead">${m.group}，${short(m.joined)}開始</p><button class="main" data-act="close">繼續讀經</button><button class="alt" data-act="logout">這不是我，換人</button>`)}
+  else if(x.cheer){cheer('為 '+x.cheer+' 加油，今天也一起讀！')}
+  else({join(){form={cat:null,zone:null,dist:null,group:null,mode:'new',name:''};go('join')},
+    team(){ask(`<h2>揪一隊</h2><p class="lead">取一個隊名，把它告訴你的 2–3 位組員；他們在「我的樹 → 我的小隊」輸入一樣的隊名，就同一隊了。</p><label for="tm">隊名</label><input type="text" id="tm" maxlength="16" placeholder="例如：溪水隊"><button class="main" data-act="teamOK">成立小隊</button><button class="alt" data-act="close">再想想</button>`)},
+    teamOK(){const m=me(),nm=$('#tm').value.trim();if(!nm)return;m.team=nm;const d=BYDATE.get(today()),base=d?d.from:0;
+      if(!CLOUD&&!st.members.some(x=>x.id!=m.id&&x.cat==m.cat&&x.zone==m.zone&&x.dist==m.dist&&x.group==m.group&&x.team==nm))
+        st.members.push({id:'tm'+Date.now(),name:'同伴小潔',cat:m.cat,zone:m.zone,dist:m.dist,group:m.group,team:nm,joined:START,done:d?[base,base+1,base+2]:[],demo:1},{id:'tm'+(Date.now()+1),name:'同伴阿軒',cat:m.cat,zone:m.zone,dist:m.dist,group:m.group,team:nm,joined:START,done:[],demo:1});
+      save();dlg.close();refresh()},
+    teamLeave(){me().team=null;save();refresh()},
+    login(){form={cat:null,zone:null,dist:null,group:null,mode:'old',name:''};go('join')},
+    back(){if(form.group)form.group=null;else if(form.dist)form.dist=null;else if(form.zone)form.zone=null;else if(form.cat)form.cat=null;else return go('welcome');refresh()},
+    tools:toolbox,close(){dlg.close()},
+    logout(){st.me=null;save();dlg.close();go('welcome')},
+    reset(){localStorage.removeItem(db.key);location.reload()},
+    signup(){const n=$('#nm').value.trim();form.name=n;if(!form.group||!n)return ask(`<h2>${form.group?'請寫下你的名字':'請先選小組'}</h2><button class="main" data-act="close">好</button>`);
+      const old=inGroup(form.cat,form.zone,form.dist,form.group).find(m=>m.name==n&&!m.demo);old?ask(`<h2>${esc(form.group)}已經有「${esc(n)}」</h2><p class="lead">這是你本人嗎？</p><button class="main" data-yes="${old.id}">是，接回我的進度</button><button class="alt" data-act="same">不是，我們同名</button>`):create(n)},
+    same(){ask(`<h2>請加註一下名字</h2><p class="lead">例如「${esc(form.name)}（弟）」，大家比較好分辨。</p><button class="main" data-act="close">好</button>`)}
+  })[x.act]?.()});
+dlg.addEventListener('input',e=>{if(e.target.id=='gr'){jump(+e.target.value);$('#gl').textContent=e.target.value;$('#sd').value=today()}});
+dlg.addEventListener('change',e=>{if(e.target.id=='sd'&&e.target.value){st.sim=e.target.value;save();if(view=='calendar')go('calendar');else{refresh();toGrowth(0,0)}}});
+go(me()?'today':'welcome');
+cloudLoad();
+}
+</script>
+</body>
+</html>
