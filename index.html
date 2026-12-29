@@ -311,7 +311,12 @@ function teamSection(m){
     note=done>=need?'<p class="note" style="color:var(--water);font-weight:700">今天小隊同心，園圃一起長大了。</p>':`<p class="note">今天 ${done}/${n} 人澆水，再 ${need-done} 人就同心達標。慢慢來，彼此扶持。</p>`}
   return`<section class="more"><h2>我的小隊・${esc(m.team)}</h2>${rows}${note}<button class="alt" data-act="teamLeave">換一隊 / 退出</button></section>`;
 }
-function refresh(){$('#sheet').innerHTML=V[view]();const m=me();
+const inApp=/Line|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);
+function tip(){if(!inApp||localStorage.getItem('br_tip_x'))return'';
+ return`<div id="brtip" style="background:#fff7e6;border:1px solid #f0d58a;border-radius:12px;padding:11px 13px;margin-bottom:14px;font-size:13px;line-height:1.6;color:#6b5618">
+ <b style="color:#a9771a">小提醒</b>　為了下次打開直接進到你的樹、不用再重選，請點右上角選單選「<b>用其他瀏覽器開啟</b>」(Safari／Chrome)，再把它<b>加到主畫面</b>，記憶才會穩定留著。
+ <div style="margin-top:8px;text-align:right"><button onclick="localStorage.setItem('br_tip_x','1');var e=document.getElementById('brtip');if(e)e.remove()" style="border:none;background:#a9771a;color:#fff;border-radius:8px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer">知道了</button></div></div>`}
+function refresh(){$('#sheet').innerHTML=(view=='today'?tip():'')+V[view]();const m=me();
   $('#nav').hidden=!m||view=='welcome'||view=='join';document.querySelectorAll('#nav button').forEach(b=>b.dataset.go==view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   $('#hT').textContent=m?`${toD(today()).getMonth()+1}月${toD(today()).getDate()}日`:'2027 一起讀經';$('#hS').textContent=m?`星期${WK[toD(today()).getDay()]}`:CHURCH_NAME;
   $('#who').hidden=!m;if(m)$('#who').textContent=m.name;const s=$('#stage');s.hidden=!m||view=='forest'||view=='calendar';if(m)s.textContent=STAGES[Math.floor(growth(m.done.length,m))];}
