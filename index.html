@@ -129,6 +129,19 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fruit)}
 .gt{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
 .gt th,.gt td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
 .gt th{background:var(--mist);font-weight:700;white-space:nowrap}
+.mapwrap{margin:16px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mapwrap svg{display:block;width:100%;height:auto}
+.mct{font-size:12.5px;fill:#243a2d;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.mcl{font-size:11px;fill:#7b8479;text-anchor:middle;paint-order:stroke;stroke:#dce8e5;stroke-width:2.5px;stroke-linejoin:round}
+.mrg{font-size:13px;fill:#bcb39e;font-weight:700;letter-spacing:2px}
+.mv{background:var(--mist);border-left:3px solid var(--pine);padding:10px 13px;border-radius:0 8px 8px 0;font-size:15.5px;line-height:1.75;margin:0 0 4px}
+.mroute{list-style:none;margin:18px 0 0;padding:0}
+.mroute li{display:flex;gap:11px;padding:11px 0;border-top:1px solid var(--line)}
+.mroute li:first-child{border-top:0}
+.mb{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pine);color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.mroute b{color:var(--pine);display:block;font-size:16px;line-height:1.45}
+.mroute .mread{color:var(--fruit);font-size:14px;font-weight:600;display:inline-block;margin-top:2px}
+.mroute p{margin:4px 0 0;font-size:15px;line-height:1.7;color:#3a463d}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}#cheer.on{animation-timing-function:steps(1)}#photos img{transition:none}body.rainy #rain.on{animation:none}}
 </style>
 </head>
@@ -268,6 +281,135 @@ const GT=[
 {id:'rev',title:'啟示錄與啟示文學',body:`<p>啟示錄屬於「啟示文學」——一種在新約時代流行的文體，特色是透過異象、象徵、數字與圖像，向身處患難的群體傳遞盼望。</p><p>常見的象徵如數字（七代表完全、十二代表神的子民）、獸、羔羊等，多半有象徵意義，不一定是字面描述。它寫給正受逼迫的七間教會，核心信息是：神仍掌權，基督已得勝，惡必被審判，神要更新萬物。</p><p class="note">※ 歷史上對啟示錄細節的解釋有多種進路，彼此不同。本簡介只介紹文體與寫作背景，不代表任何一種末世觀點；閱讀時可先抓住大圖畫與安慰的信息。</p>`}
 ];
 
+/* ---------- 使徒行傳地圖與路線（可自由瀏覽）---------- */
+const GEO={
+ '羅馬':[105,150],'部丟利':[122,172],'利基翁':[172,246],'敘拉古':[190,268],'馬耳他':[186,305],
+ '腓立比':[332,108],'尼亞波利':[345,120],'帖撒羅尼迦':[296,128],'庇哩亞':[283,152],'雅典':[322,216],'哥林多':[300,224],
+ '佳澳':[334,290],
+ '特羅亞':[392,150],'以弗所':[410,206],'米利都':[416,226],'每拉':[470,238],'別加':[452,214],'彼西底的安提阿':[462,174],'以哥念':[488,184],'路司得':[492,200],'特庇':[514,198],'大數':[542,186],
+ '撒拉米':[516,258],'帕弗':[478,266],
+ '西流基':[560,196],'安提阿':[566,190],'西頓':[596,244],'推羅':[600,262],'大馬士革':[628,224],'該撒利亞':[586,296],'約帕':[584,314],'呂大':[596,318],'撒瑪利亞':[602,322],'耶路撒冷':[606,334],'迦薩':[585,350]
+};
+const REGIONS_SVG=`
+<g fill="#ece4d2">
+ <ellipse cx="110" cy="168" rx="40" ry="74"/>
+ <ellipse cx="182" cy="250" rx="26" ry="19"/>
+ <ellipse cx="186" cy="305" rx="9" ry="8"/>
+ <ellipse cx="305" cy="176" rx="58" ry="96"/>
+ <ellipse cx="340" cy="292" rx="44" ry="13"/>
+ <ellipse cx="472" cy="186" rx="118" ry="74"/>
+ <ellipse cx="498" cy="262" rx="30" ry="13"/>
+ <ellipse cx="610" cy="286" rx="40" ry="98"/>
+ <rect x="548" y="150" width="86" height="118"/>
+ <ellipse cx="350" cy="440" rx="362" ry="60"/>
+</g>
+<g>
+ <text x="110" y="150" class="mrg" text-anchor="middle">義大利</text>
+ <text x="300" y="150" class="mrg" text-anchor="middle">馬其頓</text>
+ <text x="300" y="238" class="mrg" text-anchor="middle">希臘</text>
+ <text x="470" y="150" class="mrg" text-anchor="middle">小亞細亞</text>
+ <text x="628" y="252" class="mrg" text-anchor="middle">敘利亞</text>
+ <text x="620" y="344" class="mrg" text-anchor="middle">猶太</text>
+ <text x="498" y="266" class="mcl">居比路</text>
+ <text x="340" y="296" class="mcl">革哩底</text>
+ <text x="350" y="430" class="mrg" text-anchor="middle">北非・埃及</text>
+</g>`;
+function mapSVG(def){
+ const route=def.route||[];
+ const line=route.map(s=>GEO[s.c].join(',')).join(' ');
+ const refDots=(def.refs||[]).map(c=>{const[x,y]=GEO[c];return `<circle cx="${x}" cy="${y}" r="3" fill="#9aa39b"/><text x="${x}" y="${y-6}" class="mcl">${c}</text>`}).join('');
+ const stops=route.map((s,i)=>{const[x,y]=GEO[s.c];const at=s.at||'r';
+   let tx=x+9,ty=y+4,an='start';
+   if(at=='l'){tx=x-9;an='end'}else if(at=='t'){tx=x;ty=y-9;an='middle'}else if(at=='b'){tx=x;ty=y+17;an='middle'}
+   const first=i==0;
+   return `<circle cx="${x}" cy="${y}" r="${first?6:5}" fill="${first?'#9c2a1c':'#1f3a2c'}" stroke="#fff" stroke-width="2"/><text x="${tx}" y="${ty}" text-anchor="${an}" class="mct">${s.c}</text>`}).join('');
+ return `<div class="mapwrap"><svg viewBox="0 0 680 452" role="img" aria-label="${def.alt||def.title}地圖">`+
+  `<defs><marker id="arw" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9c2a1c"/></marker></defs>`+
+  `<rect width="680" height="452" fill="#dce8e5"/>${REGIONS_SVG}`+
+  `<polyline points="${line}" fill="none" stroke="#9c2a1c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"${def.dashed?' stroke-dasharray="7 5"':''} marker-mid="url(#arw)" marker-end="url(#arw)"/>`+
+  `${refDots}${stops}</svg></div>`;
+}
+const GMDEF=[
+{id:'blueprint',title:'福音擴展的藍圖',sub:'使徒行傳 1:8 ——全書的地圖與目錄',
+ intro:`<p>升天前，耶穌留下一句話，成了整卷使徒行傳的藍圖：福音像一圈圈的同心圓，從耶路撒冷往外擴張，直到帝國的中心。</p><p class="mv">「你們…要在<b>耶路撒冷</b>、<b>猶太全地</b>和<b>撒瑪利亞</b>，直到<b>地極</b>，作我的見證。」（徒 1:8）</p>`,
+ route:[{c:'耶路撒冷',at:'l'},{c:'撒瑪利亞',at:'l'},{c:'以弗所',at:'t'},{c:'羅馬',at:'r'}],
+ steps:[
+  {t:'耶路撒冷：聖靈降臨，教會誕生',cite:'徒 1–7',ref:'ACT.2'},
+  {t:'猶太與撒瑪利亞：福音越過藩籬',cite:'徒 8–12',ref:'ACT.8'},
+  {t:'外邦世界：保羅的三次宣教旅程',cite:'徒 13–21',ref:'ACT.13'},
+  {t:'直到羅馬：福音抵達帝國中心',cite:'徒 21–28',ref:'ACT.28'}],
+ note:'這四步，就是接下來幾張地圖的順序。'},
+{id:'peter',title:'彼得與初代教會的傳播',sub:'徒 2–12 ·福音如何從一座城擴散開來',
+ intro:`<p>使徒行傳前半以<b>彼得</b>為主角。福音先在耶路撒冷爆發，又因逼迫被「趕」了出去，沿著地中海岸一路北上，終於臨到外邦人。</p>`,
+ route:[{c:'耶路撒冷',at:'l'},{c:'撒瑪利亞',at:'l'},{c:'迦薩',at:'b'},{c:'呂大',at:'l'},{c:'約帕',at:'l'},{c:'該撒利亞',at:'l'},{c:'安提阿',at:'l'}],
+ refs:['大馬士革'],
+ steps:[
+  {t:'五旬節·耶路撒冷：三千人歸主',cite:'徒 2',ref:'ACT.2'},
+  {t:'腓利下撒瑪利亞傳道',cite:'徒 8:4–25',ref:'ACT.8'},
+  {t:'迦薩路上·衣索匹亞太監信主',cite:'徒 8:26–40',ref:'ACT.8'},
+  {t:'掃羅在大馬士革路上歸主',cite:'徒 9:1–19',ref:'ACT.9'},
+  {t:'呂大·彼得醫好以尼雅',cite:'徒 9:32–35',ref:'ACT.9'},
+  {t:'約帕·多加從死裡復活',cite:'徒 9:36–43',ref:'ACT.9'},
+  {t:'該撒利亞·哥尼流一家信主，外邦的門開了',cite:'徒 10',ref:'ACT.10'},
+  {t:'安提阿·門徒初次被稱為「基督徒」',cite:'徒 11:19–26',ref:'ACT.11'}]},
+{id:'paul1',title:'保羅第一次宣教旅程',sub:'徒 13–14 ·約主後 46–48 年 ·與巴拿巴同行',
+ intro:`<p>安提阿教會禁食禱告後，差派<b>巴拿巴和保羅</b>出去。這一趟先到巴拿巴的家鄉居比路，再深入小亞細亞內陸，福音第一次大大向外邦人敞開。</p>`,
+ route:[{c:'安提阿',at:'l'},{c:'撒拉米',at:'r'},{c:'帕弗',at:'b'},{c:'別加',at:'b'},{c:'彼西底的安提阿',at:'t'},{c:'以哥念',at:'r'},{c:'路司得',at:'b'},{c:'特庇',at:'r'}],
+ steps:[
+  {t:'安提阿·禁食禱告中被差派',cite:'徒 13:1–3',ref:'ACT.13'},
+  {t:'居比路（撒拉米、帕弗）·省長信了主',cite:'徒 13:4–12',ref:'ACT.13'},
+  {t:'彼西底的安提阿·轉向外邦人',cite:'徒 13:13–52',ref:'ACT.13'},
+  {t:'以哥念·許多人信，也遭反對',cite:'徒 14:1–7',ref:'ACT.14'},
+  {t:'路司得·醫好瘸腿的，卻被當作神',cite:'徒 14:8–20',ref:'ACT.14'},
+  {t:'特庇·收了許多門徒',cite:'徒 14:20–21',ref:'ACT.14'},
+  {t:'原路返回·堅固門徒、設立長老',cite:'徒 14:21–28',ref:'ACT.14'}],
+ note:'回程沿原路探望剛建立的教會，再回到出發的安提阿。'},
+{id:'paul2',title:'保羅第二次宣教旅程',sub:'徒 15:36–18:22 ·約 49–52 年 ·與西拉、提摩太',
+ intro:`<p>一個異象改變了方向：保羅本要往亞細亞，神卻領他跨海進入<b>歐洲</b>。腓立比成了歐洲第一間教會，福音從此踏上西方的土地。</p>`,
+ route:[{c:'安提阿',at:'l'},{c:'特羅亞',at:'t'},{c:'腓立比',at:'t'},{c:'帖撒羅尼迦',at:'l'},{c:'庇哩亞',at:'l'},{c:'雅典',at:'b'},{c:'哥林多',at:'l'},{c:'以弗所',at:'t'},{c:'該撒利亞',at:'l'}],
+ refs:['路司得'],
+ steps:[
+  {t:'重訪加拉太·收提摩太為同工',cite:'徒 16:1–5',ref:'ACT.16'},
+  {t:'特羅亞·馬其頓的異象',cite:'徒 16:6–10',ref:'ACT.16'},
+  {t:'腓立比·歐洲第一間教會·獄中頌讚',cite:'徒 16:11–40',ref:'ACT.16'},
+  {t:'帖撒羅尼迦·鬧市之爭',cite:'徒 17:1–9',ref:'ACT.17'},
+  {t:'庇哩亞·天天查考聖經',cite:'徒 17:10–15',ref:'ACT.17'},
+  {t:'雅典·在亞略巴古講「未識之神」',cite:'徒 17:16–34',ref:'ACT.17'},
+  {t:'哥林多·住了一年半',cite:'徒 18:1–17',ref:'ACT.18'},
+  {t:'經以弗所·返回安提阿',cite:'徒 18:18–22',ref:'ACT.18'}]},
+{id:'paul3',title:'保羅第三次宣教旅程',sub:'徒 18:23–21:16 ·約 53–57 年',
+ intro:`<p>這一趟的重心是<b>以弗所</b>——保羅在那裡住了將近三年，主的道大大興旺。旅程末了，他明知有捆鎖等著，仍定意上耶路撒冷。</p>`,
+ route:[{c:'安提阿',at:'l'},{c:'以弗所',at:'b'},{c:'腓立比',at:'t'},{c:'哥林多',at:'l'},{c:'特羅亞',at:'t'},{c:'米利都',at:'b'},{c:'推羅',at:'l'},{c:'該撒利亞',at:'l'},{c:'耶路撒冷',at:'l'}],
+ steps:[
+  {t:'加拉太、弗呂家·堅固眾門徒',cite:'徒 18:23',ref:'ACT.18'},
+  {t:'以弗所·住約三年，主的道興旺',cite:'徒 19',ref:'ACT.19'},
+  {t:'馬其頓與希臘·再訪眾教會',cite:'徒 20:1–6',ref:'ACT.20'},
+  {t:'特羅亞·猶推古墜樓復活',cite:'徒 20:7–12',ref:'ACT.20'},
+  {t:'米利都·含淚與以弗所長老道別',cite:'徒 20:17–38',ref:'ACT.20'},
+  {t:'推羅、該撒利亞·門徒含淚勸阻',cite:'徒 21:1–14',ref:'ACT.21'},
+  {t:'上耶路撒冷·甘心為主名被捆綁',cite:'徒 21:15–16',ref:'ACT.21'}]},
+{id:'rome',title:'保羅往羅馬的航程',sub:'徒 27–28 ·約 59–60 年 ·囚犯保羅的海路',
+ intro:`<p>保羅以囚犯的身分上訴該撒，走海路前往羅馬。途中遇上十四晝夜的狂風，船毀了，二百七十六人卻一個不少地得救——因為神早已應許，他必站在該撒面前。</p>`,
+ route:[{c:'該撒利亞',at:'l'},{c:'西頓',at:'r'},{c:'每拉',at:'t'},{c:'佳澳',at:'b'},{c:'馬耳他',at:'b'},{c:'敘拉古',at:'r'},{c:'利基翁',at:'l'},{c:'部丟利',at:'t'},{c:'羅馬',at:'t'}],
+ steps:[
+  {t:'該撒利亞啟航·友人一路照應',cite:'徒 27:1–8',ref:'ACT.27'},
+  {t:'西頓·百夫長以禮相待',cite:'徒 27:3',ref:'ACT.27'},
+  {t:'每拉·換上往義大利的大船',cite:'徒 27:5–6',ref:'ACT.27'},
+  {t:'佳澳（克里特）·保羅的警告沒人聽',cite:'徒 27:7–12',ref:'ACT.27'},
+  {t:'友拉革羅狂風·十四晝夜漂流',cite:'徒 27:13–26',ref:'ACT.27'},
+  {t:'馬耳他·船破登岸，全船得救',cite:'徒 27:39–28:10',ref:'ACT.27'},
+  {t:'敘拉古、利基翁、部丟利·弟兄相迎',cite:'徒 28:11–14',ref:'ACT.28'},
+  {t:'羅馬·放膽傳神國，無人禁止',cite:'徒 28:15–31',ref:'ACT.28'}],
+ note:'佳澳到馬耳他之間，就是那段失去方向、任風漂流的十四晝夜。'}
+];
+const GM=GMDEF.map(d=>({id:d.id,title:d.title,body:
+  `<p class="lead" style="margin:0 0 10px">${d.sub}</p>`+
+  (d.intro?`<div class="gtext">${d.intro}</div>`:'')+
+  mapSVG(d)+
+  `<ol class="mroute">${d.steps.map((s,i)=>`<li><span class="mb">${i+1}</span><div><b>${s.t}</b><a class="mread" href="https://www.bible.com/bible/46/${s.ref}" target="_blank" rel="noopener">${s.cite}</a>${s.d?`<p>${s.d}</p>`:''}</div></li>`).join('')}</ol>`+
+  (d.note?`<p class="note">${d.note}</p>`:'')
+}));
+
 /* ---------- 資料存取（正式版改接 Google 試算表，只需替換 db） ---------- */
 const CFG=window.BR_CONFIG||{};
 const sb=(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey):null;
@@ -377,9 +519,9 @@ const V={
   return`<div class="seg"><button data-scope="all" aria-pressed="${!g}">${CHURCH_NAME}</button><button data-scope="group" aria-pressed="${g}">${esc(m.group)}</button></div><h2 class="big">${g?esc(m.group):CHURCH_NAME}一起完成了<br>${all.toLocaleString()} 個讀經日</h2><p class="lead">${people.toLocaleString()} 棵樹，一起長成溪水旁的樹林。</p><div class="bk" style="margin-top:20px"><div><span>全程目標</span><small>${T.toLocaleString()} 個讀經日</small></div><u style="--p:${Math.max(.6,T?all/T*100:0)}%;height:10px"></u></div><p class="note">樹林不標名字，也不排名。${CLOUD?'':'預覽中其他人的樹與進度為示範資料。'}</p>${tools}`},
  guide(){const m=me();
   if(gsel&&gsel.b){const g=GB[gsel.b],b=BCODE[gsel.b];return`<button class="alt" data-gback style="margin-top:0;text-align:left">‹ 書卷簡介</button><h2 class="big">${b.n}</h2><div class="meta"><span><b>作者</b>${g.a}</span><span><b>年代</b>${g.d}</span><span><b>對象</b>${g.w}</span></div><div class="gtext"><p>${g.x}</p></div><button class="alt" data-gback>‹ 返回書卷列表</button>`}
-  if(gsel&&gsel.t){const t=GT.find(x=>x.id==gsel.t);return`<button class="alt" data-gback style="margin-top:0;text-align:left">‹ 書卷簡介</button><h2 class="big">${t.title}</h2><div class="gtext">${t.body}</div><button class="alt" data-gback>‹ 返回書卷列表</button>`}
+  if(gsel&&gsel.t){const t=[...GT,...GM].find(x=>x.id==gsel.t);return`<button class="alt" data-gback style="margin-top:0;text-align:left">‹ 書卷簡介</button><h2 class="big">${t.title}</h2><div class="gtext">${t.body}</div><button class="alt" data-gback>‹ 返回書卷列表</button>`}
   const grp=cs=>`<div class="groups">${cs.map(c=>`<button data-gbook="${c}">${BCODE[c].n}</button>`).join('')}</div>`;
-  return`<h2 class="big">新約書卷簡介</h2><p class="lead">每卷書的作者、年代與寫作背景，加上幾篇總覽，陪你更認識正在讀的新約。只放客觀背景，可以自由瀏覽。</p><h3 class="sec" style="margin-top:24px">總覽</h3><div class="groups">${GT.map(t=>`<button data-gtopic="${t.id}">${t.title}</button>`).join('')}</div><h3 class="sec" style="margin-top:28px">四福音書與使徒行傳</h3>${grp(['MAT','MRK','LUK','JHN','ACT'])}<h3 class="sec" style="margin-top:24px">保羅書信</h3>${grp(['ROM','1CO','2CO','GAL','EPH','PHP','COL','1TH','2TH','1TI','2TI','TIT','PHM'])}<h3 class="sec" style="margin-top:24px">一般書信</h3>${grp(['HEB','JAS','1PE','2PE','1JN','2JN','3JN','JUD'])}<h3 class="sec" style="margin-top:24px">啟示錄</h3>${grp(['REV'])}<button class="alt" data-go="${m?'today':'welcome'}" style="margin-top:28px">返回</button>`}
+  return`<h2 class="big">新約書卷簡介</h2><p class="lead">每卷書的作者、年代與寫作背景，加上幾篇總覽，陪你更認識正在讀的新約。只放客觀背景，可以自由瀏覽。</p><h3 class="sec" style="margin-top:24px">總覽</h3><div class="groups">${GT.map(t=>`<button data-gtopic="${t.id}">${t.title}</button>`).join('')}</div><h3 class="sec" style="margin-top:28px">四福音書與使徒行傳</h3>${grp(['MAT','MRK','LUK','JHN','ACT'])}<h3 class="sec" style="margin-top:28px">使徒行傳地圖與路線</h3><p class="lead" style="margin:4px 0 0">跟著地圖讀使徒行傳，每條路線都配上經文。</p><div class="groups">${GM.map(t=>`<button data-gtopic="${t.id}">${t.title}</button>`).join('')}</div><h3 class="sec" style="margin-top:24px">保羅書信</h3>${grp(['ROM','1CO','2CO','GAL','EPH','PHP','COL','1TH','2TH','1TI','2TI','TIT','PHM'])}<h3 class="sec" style="margin-top:24px">一般書信</h3>${grp(['HEB','JAS','1PE','2PE','1JN','2JN','3JN','JUD'])}<h3 class="sec" style="margin-top:24px">啟示錄</h3>${grp(['REV'])}<button class="alt" data-go="${m?'today':'welcome'}" style="margin-top:28px">返回</button>`}
 };
 /* ---------- 小隊（3–4 人，互相扶持）---------- */
 const TEAM_RULE='loose';/* loose：多數讀到就同心；strict：全員讀到才同心 */
